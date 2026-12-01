@@ -93,6 +93,7 @@
               "guides/bring-your-own-storage",
               "guides/bring-your-own-ai",
               "guides/handling-results",
+              "guides/sftp-imports",
               "guides/zapier-integration",
               "guides/using-manyToOne",
               "guides/using-transform-data",

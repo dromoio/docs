@@ -449,6 +449,8 @@ Here is an example of a few different valid field type configurations:
 
   For example, if you have columns `"Interest1"`, `"Interest2"`, and `"Interest3"` in your CSV, you can map all of them to a single multi-select field with `manyToOne: true`, and the values will be combined into one array in the output.
 
+  Each mapped column is split on the field's [`delimiter`](#delimiter-configuration) on its own, and the results are joined into a single flat array, in column order, with repeated values removed. With `delimiter: "|"`, a row with `Reading|Gaming` in `"Interest1"`, `Music` in `"Interest2"` and `Gaming` in `"Interest3"` comes out as `["reading", "gaming", "music"]`.
+
   Example:
   ```json
   {
@@ -466,7 +468,7 @@ Here is an example of a few different valid field type configurations:
 
 #### Validation[​](#validation "Direct link to Validation")
 
-  Multi-select fields automatically validate that all selected values match one of the provided select options. Invalid values will result in an error message on the review screen.
+  Multi-select fields automatically validate that all selected values match one of the provided select options. A value that matches none of them results in an error message on the review screen, unless [`allowCustom`](#custom-values) is `true`, in which case the value is kept as entered and no error is shown.
 
   The field also checks for duplicate values within the same cell and displays a warning (not an error) if duplicates are found.
 </div>

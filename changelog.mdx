@@ -99,6 +99,18 @@ More of the importer's wording and layout can now be customized. Nothing changes
 
 </Update>
 
+<Update label="October 2026" description="SDK v2.19.0" tags={["Hooks", "Headless API"]}>
+
+## Abort an Import from a Hook
+
+Step hooks can now stop an import with your own reason, for example when an uploaded file isn't the format you expect.
+
+- **`instance.abortImport({ code, message })`**: In the importer, shows your `code` and `message` to the user and closes the importer when they dismiss it. In Headless imports, ends the import as `FAILED` with your `code` and `message` in `import_errors`.
+
+See [`instance.abortImport`](/reference/hooks#instance-abortimport) in the Hooks reference for details.
+
+</Update>
+
 <Update label="October 2026" description="SDK v2.18.1" tags={["Developer Tools"]}>
 
 ## Angular 22 Support
@@ -111,7 +123,7 @@ See the [Angular Quickstart](/getting-started/angular) for installation steps.
 
 </Update>
 
-<Update label="September 2026" description="Upcoming" tags={["Customization", "Bulk Fix"]}>
+<Update label="September 2026" description="SDK v2.17.0" tags={["Customization", "Bulk Fix"]}>
 
 ## Optional Bulk Fix Step
 
