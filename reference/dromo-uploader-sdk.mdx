@@ -67,6 +67,14 @@ Once you have an instance, you can register callbacks and configure its behavior
   Registers a [custom step](/reference/custom-steps) to be inserted into the import flow. Call before `open()`. Multiple steps at the same `insertAfter` position are presented in registration order.
 </ResponseField>
 
+<ResponseField name="setImportMetadata(importMetadata: Record<string, string | number | boolean | null> | null) => Promise<void>">
+  Sets, replaces or clears the [`importMetadata`](/reference/settings/settings#importmetadata) attached to the import. Call it before `open()`, which is how you attach metadata when using a saved schema, or while the importer is open. Pass `null` to clear it. See [`setImportMetadata`](/reference/hooks#instancesetimportmetadata) for details.
+</ResponseField>
+
+<ResponseField name="abortImport(error: { code: string, message: string }) => Promise<void>">
+  Stops an open import and shows the user your `code` and `message`. Usually called on the `instance` passed to a step hook. See [`abortImport`](/reference/hooks#instance-abortimport) for details.
+</ResponseField>
+
 <ResponseField name="beforeFinish(callback: BeforeFinishCallbackFn) => void">
   Used to register a [beforeFinish callback](/reference/results#the-beforefinish-callback).
 </ResponseField>

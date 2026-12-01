@@ -74,7 +74,7 @@ It sends all the data from the upload to the Dromo backend for storage.
 
 Setting `backendSyncMode` to `"MAPPINGS_ONLY"` enables using the `autoMapHeaders` setting. In this mode, only the column mapping and unique values from `'select'` type fields will be stored in our backend.
 
-You can set `backendSync` to `"DISABLED"` if you have data privacy requirements, and you don't need the additional functionality the other modes provide.
+You can set `backendSyncMode` to `"DISABLED"` if you have data privacy requirements, and you don't need the additional functionality the other modes provide.
 
 Dromo uses industry-standard best practices to secure your data on our servers.
 </ResponseField>
@@ -82,7 +82,7 @@ Dromo uses industry-standard best practices to secure your data on our servers.
 <ResponseField name="webhookUrl" type="string" default="null">
   Requires [backendSyncMode](#backendsyncmode) = "FULL_DATA"
 
-  This is a URL that is called upon the completion of a successful upload through Dromo. Note: `backendSync` needs to be set to `true` for this to work. For more information on webhooks, see the [Webhooks](/reference/webhooks) documentation.
+  This is a URL that is called upon the completion of a successful upload through Dromo. Note: [`backendSyncMode`](#backendsyncmode) needs to be set to `"FULL_DATA"` for this to work. For more information on webhooks, see the [Webhooks](/reference/webhooks) documentation.
 </ResponseField>
 
 <ResponseField name="allowCustomFields" type="boolean" default="false">

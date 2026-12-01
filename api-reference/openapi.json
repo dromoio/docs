@@ -594,8 +594,8 @@
                         "description": "Complete JSON data to be imported, max size 15MB (exclude if using a file)",
                         "example": [
                           {
-                            "first_name": "Zeph",
-                            "last_name": "paul.zeph@gmail.com"
+                            "first_name": "Ada",
+                            "last_name": "Lovelace"
                           }
                         ]
                       },
@@ -625,8 +625,8 @@
                   ],
                   "initial_data": [
                     {
-                      "first_name": "Zeph",
-                      "last_name": "paul.zeph@gmail.com"
+                      "first_name": "Ada",
+                      "last_name": "Lovelace"
                     }
                   ],
                   "hooks": {
@@ -1187,6 +1187,7 @@
         ]
       },
       "ImportMetaData": {
+        "description": "Metadata to store with the import. `user` identifies who the import is for. You can add any other keys of your own; Dromo stores them unchanged and returns them when you retrieve the import and in webhooks.",
         "oneOf": [
           {
             "type": "object",
@@ -1311,6 +1312,10 @@
             "manyToOne": {
               "type": "boolean"
             },
+            "autoMatch": {
+              "type": "boolean",
+              "description": "Set to `false` to leave the field out of automatic column matching. Ignored by headless imports."
+            },
             "selectOptions": {
               "type": "array",
               "description": "Allowed values for select and multi-select fields. Required for those field types.",
@@ -1406,6 +1411,32 @@
           },
           "styleOverrides": {
             "type": "object"
+          },
+          "textOverrides": {
+            "type": "object",
+            "description": "Replacement text for the importer's UI labels and error messages.",
+            "properties": {
+              "errors": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              },
+              "ui": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            },
+            "additionalProperties": false
+          },
+          "skipBulkFixStep": {
+            "type": "boolean",
+            "description": "Always skip the Bulk Fix step."
+          },
+          "savePartialSession": {
+            "type": "boolean"
           },
           "maxFileSize": {
             "type": "integer"
@@ -1591,14 +1622,41 @@
       },
       "ImportSchema": {
         "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "readOnly": true
+          },
+          "name": {
+            "type": "string",
+            "description": "A name for the schema, unique within your organization."
+          },
+          "fields": {
+            "$ref": "#/components/schemas/SchemaFields",
+            "description": "The schema's field definitions."
+          },
+          "settings": {
+            "$ref": "#/components/schemas/SchemaSettings",
+            "description": "The schema's settings."
+          },
+          "hooks": {
+            "$ref": "#/components/schemas/SchemaHooks",
+            "description": "The schema's hooks. Each callback is a string of JavaScript source."
+          }
+        },
+        "required": [
+          "name",
+          "fields",
+          "settings"
+        ],
         "example": {
           "id": "0631f213-ca91-41e0-9a88-7430c7d0ca28",
-          "name": "last - email",
+          "name": "Contacts",
           "fields": [
             {
               "key": "lastName",
               "type": "string",
-              "label": "last",
+              "label": "Last Name",
               "validators": [
                 {
                   "validate": "required"
@@ -1608,363 +1666,56 @@
             {
               "key": "email",
               "type": "email",
-              "label": "email",
+              "label": "Email",
               "validators": [
                 {
                   "validate": "required"
                 }
               ]
+            },
+            {
+              "key": "status",
+              "type": "select",
+              "label": "Status",
+              "selectOptions": [
+                {
+                  "label": "Active",
+                  "value": "active"
+                },
+                {
+                  "label": "Inactive",
+                  "value": "inactive",
+                  "alternateMatches": [
+                    "disabled"
+                  ]
+                }
+              ]
             }
           ],
           "settings": {
-            "type": "object",
-            "properties": {
-              "importIdentifier": {
-                "type": "string"
-              },
-              "title": {
-                "type": "string"
-              },
-              "allowInvalidSubmit": {
-                "type": "boolean"
-              },
-              "invalidDataBehavior": {
-                "type": "string",
-                "enum": [
-                  "BLOCK_SUBMIT",
-                  "INCLUDE_INVALID_ROWS",
-                  "REMOVE_INVALID_ROWS",
-                  "INCLUDE_INVALID_ROWS_AND_VALUES"
-                ]
-              },
-              "backendSync": {
-                "type": "boolean"
-              },
-              "backendSyncMode": {
-                "type": "string",
-                "enum": [
-                  "DISABLED",
-                  "FULL_DATA",
-                  "MAPPINGS_ONLY"
-                ]
-              },
-              "manualInputDisabled": {
-                "type": "boolean"
-              },
-              "manualInputOnly": {
-                "type": "boolean"
-              },
-              "allowCustomFields": {
-                "type": "boolean"
-              },
-              "passThroughUnmappedColumns": {
-                "type": "boolean"
-              },
-              "maxRecords": {
-                "oneOf": [
-                  {"type": "integer"},
-                  {"type": "null"}
-                ]
-              },
-              "developmentMode": {
-                "type": "boolean"
-              },
-              "displayEncoding": {
-                "type": "boolean"
-              },
-              "styleOverrides": {
-                "type": "object"
-              },
-              "maxFileSize": {
-                "type": "integer"
-              },
-              "webhookUrl": {
-                "oneOf": [
-                  {"type": "string"},
-                  {"type": "null"}
-                ]
-              },
-              "needsReviewWebhookUrl": {
-                "oneOf": [
-                  {"type": "string"},
-                  {"type": "null"}
-                ]
-              },
-              "initialData": {
-                "oneOf": [
-                  {"type": "array"},
-                  {"type": "null"}
-                ]
-              }
+            "importIdentifier": "Contacts",
+            "invalidDataBehavior": "REMOVE_INVALID_ROWS",
+            "backendSyncMode": "FULL_DATA",
+            "autoMapHeaders": true,
+            "matchingStep": {
+              "fuzzyMatchHeaders": true
             },
-            "additionalProperties": false
-          },
-          "hooks": {
-            "type": "object",
-            "properties": {
-              "rowHooks": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "bulkRowHooks": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "rowDeleteHooks": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "beforeFinishCallback": {
-                "type": "string"
-              },
-              "columnHooks": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "fieldName": {
-                      "type": "string"
-                    },
-                    "callback": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["fieldName", "callback"],
-                  "additionalProperties": false
-                }
-              },
-              "stepHooks": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "enum": ["UPLOAD_STEP", "REVIEW_STEP", "REVIEW_STEP_POST_HOOKS"]
-                    },
-                    "callback": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["type", "callback"],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "additionalProperties": false
-          }
-        },
-        "properties": {
-          "id": {
-            "type": "string",
-            "readOnly": true
-          },
-          "name": {
-            "type": "string"
-          },
-          "fields": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "key": {
-                  "type": "string"
-                },
-                "type": {
-                  "oneOf": [
-                    {"type": "string"},
-                    {"type": "array"}
-                  ]
-                },
-                "label": {
-                  "type": "string"
-                },
-                "description": {
-                  "type": "string"
-                },
-                "alternateMatches": {
-                  "type": "array",
-                  "items": {"type": "string"}
-                },
-                "validators": {
-                  "type": "array",
-                  "items": {"type": "object"}
-                },
-                "invalidValueMessage": {
-                  "type": "string"
-                },
-                "readOnly": {
-                  "type": "boolean"
-                },
-                "hidden": {
-                  "type": "boolean"
-                },
-                "requireMapping": {
-                  "type": "boolean"
-                },
-                "manyToOne": {
-                  "type": "boolean"
-                }
-              },
-              "required": ["key", "type", "label"],
-              "additionalProperties": false
+            "reviewStep": {
+              "enableUserTransformations": true
             }
           },
-          "settings": {
-            "type": "object",
-            "properties": {
-              "importIdentifier": {
-                "type": "string"
-              },
-              "title": {
-                "type": "string"
-              },
-              "allowInvalidSubmit": {
-                "type": "boolean"
-              },
-              "invalidDataBehavior": {
-                "type": "string",
-                "enum": [
-                  "BLOCK_SUBMIT",
-                  "INCLUDE_INVALID_ROWS",
-                  "REMOVE_INVALID_ROWS",
-                  "INCLUDE_INVALID_ROWS_AND_VALUES"
-                ]
-              },
-              "backendSync": {
-                "type": "boolean"
-              },
-              "backendSyncMode": {
-                "type": "string",
-                "enum": [
-                  "DISABLED",
-                  "FULL_DATA",
-                  "MAPPINGS_ONLY"
-                ]
-              },
-              "manualInputDisabled": {
-                "type": "boolean"
-              },
-              "manualInputOnly": {
-                "type": "boolean"
-              },
-              "allowCustomFields": {
-                "type": "boolean"
-              },
-              "passThroughUnmappedColumns": {
-                "type": "boolean"
-              },
-              "maxRecords": {
-                "oneOf": [
-                  {"type": "integer"},
-                  {"type": "null"}
-                ]
-              },
-              "developmentMode": {
-                "type": "boolean"
-              },
-              "displayEncoding": {
-                "type": "boolean"
-              },
-              "styleOverrides": {
-                "type": "object"
-              },
-              "maxFileSize": {
-                "type": "integer"
-              },
-              "webhookUrl": {
-                "oneOf": [
-                  {"type": "string"},
-                  {"type": "null"}
-                ]
-              },
-              "needsReviewWebhookUrl": {
-                "oneOf": [
-                  {"type": "string"},
-                  {"type": "null"}
-                ]
-              },
-              "initialData": {
-                "oneOf": [
-                  {"type": "array"},
-                  {"type": "null"}
-                ]
-              }
-            },
-            "additionalProperties": false
-          },
           "hooks": {
-            "type": "object",
-            "properties": {
-              "rowHooks": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "bulkRowHooks": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "rowDeleteHooks": {
-                "type": "array",
-                "items": {
-                  "type": "string"
-                }
-              },
-              "beforeFinishCallback": {
-                "type": "string"
-              },
-              "columnHooks": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "fieldName": {
-                      "type": "string"
-                    },
-                    "callback": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["fieldName", "callback"],
-                  "additionalProperties": false
-                }
-              },
-              "stepHooks": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "type": {
-                      "type": "string",
-                      "enum": ["UPLOAD_STEP", "REVIEW_STEP", "REVIEW_STEP_POST_HOOKS"]
-                    },
-                    "callback": {
-                      "type": "string"
-                    }
-                  },
-                  "required": ["type", "callback"],
-                  "additionalProperties": false
-                }
+            "rowHooks": [
+              "(record) => { record.row.email.value = record.row.email.value.toLowerCase(); return record; }"
+            ],
+            "stepHooks": [
+              {
+                "type": "REVIEW_STEP_PRE_SUBMIT",
+                "callback": "(instance, data) => { console.log(data.fields); }"
               }
-            },
-            "additionalProperties": false
+            ]
           }
-        },
-        "required": [
-          "name",
-          "fields",
-          "settings"
-        ]
+        }
       },
       "Import": {
         "type": "object",

@@ -13,6 +13,23 @@ The diagram below shows the general flow for Dromo. Column hooks run first and o
 
 ![Hook execution order throughout the Dromo import flow](/images/assets/images/hooks_flow_chart.png)
 
+## Hooks in Headless imports
+
+Hooks also run in [Headless imports](/getting-started/headless). You pass them as strings of JavaScript source, either on a [saved schema](/guides/saved-schema-api#defining-hooks) or in the `hooks` object of the create headless import request, and Dromo runs them server-side on Node.js 18 instead of in a browser.
+
+| Hook | Runs in Headless |
+| --- | --- |
+| [Column hooks](#column-hooks) | Yes |
+| [Standard row hooks](#standard-row-hooks) | Yes, once, with `mode` set to `"init"` |
+| [Bulk row hooks](#bulk-row-hooks) | Yes, once, with `mode` set to `"init"` |
+| [Batch row hooks](#batch-row-hooks) | No |
+| [Row delete hooks](#row-delete-hooks) | Yes, for rows removed by a step hook with [`instance.removeRows`](#instanceremoverows) |
+| [Step hooks](#step-hooks) | `UPLOAD_STEP`, `REVIEW_STEP` and `REVIEW_STEP_POST_HOOKS`. `REVIEW_STEP_PRE_SUBMIT` does not run, because there is no user to submit |
+| [`beforeFinish`](/reference/results#the-beforefinish-callback) | Yes |
+| [Custom file parsers](/reference/custom-file-parsers) | Yes |
+
+Because the code runs on a server, browser globals such as `window` and `document` are not available, and a hook cannot read variables from your application: everything it needs must be in the function source. An unhandled exception in a hook puts the import in the [`FAILED` state](/getting-started/headless#import-failed).
+
 ## Column hooks[​](#column-hooks "Direct link to Column hooks")
 
 Column hooks run on a specified column at the beginning of the data review step. They are run before the row hooks and will only run once during the import process. Column hooks are ideal for batch operations like API lookups or data enrichment for entire columns.
@@ -582,8 +599,16 @@ The function is called with two arguments.
   The Dromo Uploader instance which you can call mutation methods on
 </ResponseField>
 
-<ResponseField name="previewData" type="string[][]">
-  An array of arrays containing the first 20 rows of raw uploaded data
+<ResponseField name="data" type="{ filename: string | null, dataPreview: string[][], sessionId: string | null }">
+  <ResponseField name="filename" type="string | null">
+    The name of the uploaded file. `null` when there is no file, for example with manual input or [`initialData`](/reference/settings/settings#initialdata).
+  </ResponseField>
+  <ResponseField name="dataPreview" type="string[][]">
+    An array of arrays containing the first 20 rows of raw uploaded data
+  </ResponseField>
+  <ResponseField name="sessionId" type="string | null">
+    The ID of the saved session, when [`savePartialSession`](/reference/settings/settings#savepartialsession) is on. Otherwise `null`.
+  </ResponseField>
 </ResponseField>
 
 <Accordion title="Upload step hook example">
@@ -1037,3 +1062,46 @@ dromo.setImportMetadata({ assetId: "A-1042" });
 dromo.open();
 ```
 
+### `instance.abortImport`
+
+Stops the import with a reason you define. Use it when a file should be rejected outright rather than fixed row by row, for example when it isn't the report format you expect.
+
+```typescript
+abortImport(error: { code: string; message: string }): Promise<void>
+```
+
+You can call it from:
+
+- any [step hook](#step-hooks), on the `instance` passed as the first argument
+- the [`beforeFinish` callback](/reference/results#the-beforefinish-callback), on the `instance` passed as the third argument
+- your `DromoUploader` object, while the importer is open
+
+Row, bulk row, batch row, column and row delete hooks are not passed an `instance`.
+
+**In the importer**, the user sees an error dialog with your `code` as the title and your `message` below it. The only option is **Close**, which closes the importer the same way cancelling does: your [`onCancel` callback](/reference/results#the-oncancel-callback) runs and no results are returned.
+
+**In [Headless imports](/getting-started/headless#import-failed)**, the import ends in the `FAILED` state, and `import_errors` contains your `code` and `message` so your backend can read the reason. There is no review URL.
+
+`abortImport` returns a promise. Await it, then return from the hook.
+
+<ResponseField name="error" type="{ code: string, message: string }" required>
+  <ResponseField name="code" type="string" required>
+    A machine-readable reason, such as `UNRECOGNIZED_FORMAT`. Defaults to `ABORTED` if empty.
+  </ResponseField>
+  <ResponseField name="message" type="string" required>
+    A human-readable explanation. Defaults to "The import was aborted." if empty.
+  </ResponseField>
+</ResponseField>
+
+```javascript
+dromo.registerStepHook("UPLOAD_STEP", async function (instance, data) {
+  // Rent schedules from this partner always have the report title in A1
+  if (data.dataPreview[0]?.[0] !== "Market Rent Schedule") {
+    await instance.abortImport({
+      code: "UNRECOGNIZED_FORMAT",
+      message: "This file is not a Market Rent Schedule export.",
+    });
+    return;
+  }
+});
+```
