@@ -69,7 +69,7 @@ You can now attach your own key/value pairs to each import, such as the ID of th
 - **Results and webhooks**: The metadata comes back as `importMetadata` in result metadata and as `import_metadata` in import webhooks and the Imports API.
 - **Dashboard**: Each import's page shows its metadata, and the imports list can be filtered by a metadata key and value.
 
-See [`importMetadata`](/reference/settings/settings#importmetadata) in the Settings reference for details.
+See [`importMetadata`](/reference/settings/settings#param-import-metadata) in the Settings reference for details.
 
 </Update>
 
@@ -92,7 +92,7 @@ See [`fullScreen`](/reference/settings/style-overrides#param-full-screen) in the
 More of the importer's wording and layout can now be customized. Nothing changes unless you set the new options.
 
 - **Header title**: `textOverrides.ui.HEADER_TITLE` adds a title in the top-left of the header bar.
-- **Step names, titles and subtitles**: new [`textOverrides.ui`](/reference/settings/settings#textoverrides) keys rename the steps in the step bar (`STEP_UPLOAD`, `STEP_SET_HEADER`, `STEP_MATCH_COLUMNS`, `STEP_BULK_FIX`, `STEP_REVIEW`) and set the titles and subtitles of the header row, Column Matching and Bulk Fix steps. Subtitles can span several lines with `\n`.
+- **Step names, titles and subtitles**: new [`textOverrides.ui`](/reference/settings/settings#param-text-overrides) keys rename the steps in the step bar (`STEP_UPLOAD`, `STEP_SET_HEADER`, `STEP_MATCH_COLUMNS`, `STEP_BULK_FIX`, `STEP_REVIEW`) and set the titles and subtitles of the header row, Column Matching and Bulk Fix steps. Subtitles can span several lines with `\n`.
 - **Help text**: [`styleOverrides.helpText`](/reference/settings/style-overrides) now accepts `showIcon`, `border`, `borderRadius`, `padding`, `fontSize` and `fontWeight`, so help text can be styled as a plain subtitle.
 - **Upload dropzone**: `styleOverrides.dropzone.showColumnPreview: false` hides the faded column preview inside the dropzone.
 - **Confirmation message**: HTML passed to [`setConfirmationMessage`](/reference/hooks#instance-setconfirmationmessage) now renders as formatted content, including titles, bold text and line breaks. Previously the tags were shown as plain text. Plain-text messages, including text wrapped in a single `<div>`, look the same as before.
@@ -129,7 +129,7 @@ See the [Angular Quickstart](/getting-started/angular) for installation steps.
 
 - **`skipBulkFixStep`**: Set to `true` to always skip the Bulk Fix step, regardless of whether select, multi-select, or date values would normally cause it to appear.
 
-See [`skipBulkFixStep`](/reference/settings/settings#skipbulkfixstep) in the Settings reference for configuration details.
+See [`skipBulkFixStep`](/reference/settings/settings#param-skip-bulk-fix-step) in the Settings reference for configuration details.
 
 </Update>
 
@@ -278,7 +278,7 @@ Session restore support, WCAG accessibility enhancements, and critical bug fixes
 - **Restore User Session**: Added session restore support with `sessionId` setting; session ID is now returned via the step hook callback
 - **Progress Auto-Save**: New `savePartialSession` setting enables automatic saving of user progress throughout the import flow
 - **Accessibility Fixes**: WCAG improvements across the Column Match and Empty Field card components
-- **Documentation**: [Session Settings Reference](https://developer.dromo.io/reference/settings/settings#savepartialsession)
+- **Documentation**: [Session Settings Reference](https://developer.dromo.io/reference/settings/settings#param-save-partial-session)
 
 ### Bug Fixes
 
@@ -432,7 +432,7 @@ Dromo is deprecating the `api/v1/upload/<id>/data/` endpoint due to a partial ou
 
 Most users will not need to take action. However, if you're currently using the deprecated endpoint, you must migrate to the new endpoint.
 
-**Documentation**: [API Reference](https://developer.dromo.io/api#tag/uploads/operation/getUploadUrl)
+**Documentation**: [API Reference](/api-reference/uploads/get-presigned-download-url-for-upload-data)
 </Update>
 
 <Update label="October 2024" description="v3.2.1" tags={["Field Types", "Validation"]}>

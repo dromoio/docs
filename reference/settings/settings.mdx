@@ -4,7 +4,7 @@ description: "Settings are supplied as an object to the Dromo instance on initia
 ---
 
 <ResponseField name="importIdentifier" type="string" required>
-  This option identifies the data you are importing. If you have multiple imports in your application (i.e. *Customers* and *Sales*), you should specify different import identifiers for each type of import. The title of the importer modal will be "Add `importIdentifier`" unless you supply the [`title` option](#title).
+  This option identifies the data you are importing. If you have multiple imports in your application (i.e. *Customers* and *Sales*), you should specify different import identifiers for each type of import. The title of the importer modal will be "Add `importIdentifier`" unless you supply the [`title` option](#param-title).
 </ResponseField>
 
 <ResponseField name="title" type="string" default='Add ${importIdentifier}'>
@@ -34,7 +34,7 @@ description: "Settings are supplied as an object to the Dromo instance on initia
   Values must be strings, numbers, booleans or `null`. Nested objects and arrays are not allowed. An import can have up to 50 keys, keys can be up to 100 characters, string values up to 1,000 characters, and the whole object up to 8 KB. If you pass an invalid value, the importer shows a developer error.
 
   <Note>
-    To set or change the metadata after creating the importer, including when you use a saved schema, call [`setImportMetadata`](/reference/hooks#instancesetimportmetadata). The value in place when the user clicks **Finish** is the one that is stored.
+    To set or change the metadata after creating the importer, including when you use a saved schema, call [`setImportMetadata`](/reference/hooks#instance-setimportmetadata). The value in place when the user clicks **Finish** is the one that is stored.
   </Note>
 </ResponseField>
 
@@ -80,9 +80,9 @@ Dromo uses industry-standard best practices to secure your data on our servers.
 </ResponseField>
 
 <ResponseField name="webhookUrl" type="string" default="null">
-  Requires [backendSyncMode](#backendsyncmode) = "FULL_DATA"
+  Requires [backendSyncMode](#param-backend-sync-mode) = "FULL_DATA"
 
-  This is a URL that is called upon the completion of a successful upload through Dromo. Note: [`backendSyncMode`](#backendsyncmode) needs to be set to `"FULL_DATA"` for this to work. For more information on webhooks, see the [Webhooks](/reference/webhooks) documentation.
+  This is a URL that is called upon the completion of a successful upload through Dromo. Note: [`backendSyncMode`](#param-backend-sync-mode) needs to be set to `"FULL_DATA"` for this to work. For more information on webhooks, see the [Webhooks](/reference/webhooks) documentation.
 </ResponseField>
 
 <ResponseField name="allowCustomFields" type="boolean" default="false">
@@ -169,7 +169,7 @@ Dromo uses industry-standard best practices to secure your data on our servers.
 
       Subtitles keep line breaks: use `\n` to split a subtitle over several lines.
 
-      To change the Upload step's title, use [`title`](#title). For text under it, use [`uploadStep.helpText`](#helptext).
+      To change the Upload step's title, use [`title`](#param-title). For text under it, use [`uploadStep.helpText`](#param-help-text).
     </ResponseField>
   </div>
 
@@ -191,7 +191,7 @@ Dromo uses industry-standard best practices to secure your data on our servers.
 </ResponseField>
 
 <ResponseField name="autoMapHeaders" type="boolean" default="false">
-  Requires [backendSyncMode](#backendsyncmode) = "MAPPINGS_ONLY" or "FULL_DATA"
+  Requires [backendSyncMode](#param-backend-sync-mode) = "MAPPINGS_ONLY" or "FULL_DATA"
 
   With this setting on, Dromo will try to automatically map the CSV headers to fields based off of previous uploads with the same `importIdentifier`. The user can still click back and change the mapping if needed.
 </ResponseField>
@@ -300,7 +300,7 @@ Dromo uses industry-standard best practices to secure your data on our servers.
 
 ## Step settings
 
-### `uploadStep`[​](#uploadstep "Direct link to uploadstep")
+### `uploadStep`
 
 The `settings.uploadStep` object contains settings for the Upload Step experience. It defaults to `{}`.
 
@@ -330,7 +330,7 @@ The `settings.uploadStep` object contains settings for the Upload Step experienc
   ```
 </ResponseField>
 
-### `matchingStep`[​](#matchingstep "Direct link to matchingstep")
+### `matchingStep`
 
 object
 
@@ -362,7 +362,7 @@ Settings for the Matching Step experience
   If set to true, matchingStep.suggestCustomFirst will prioritize the "Add custom field" option by displaying it at the top of the dropdown menu during column matching, rather than positioning it at the end.
 </ResponseField>
 
-### `matchValuesStep`[​](#matchvaluesstep "Direct link to matchvaluesstep")
+### `matchValuesStep`
 
 object
 
@@ -380,7 +380,7 @@ Settings for the Bulk Fix step experience (formerly known as the Match Values st
   The maximum number of unique values that can be mapped using the Match Values screen per field. If more than `maxMappableSelectValues` are found in a column of data, Dromo will indicate to the user that there are too many unique values to map on the Match Values screen. The maximum value that can be set for `maxMappableSelectValues` is 1000.
 </ResponseField>
 
-### `reviewStep`[​](#reviewstep "Direct link to reviewstep")
+### `reviewStep`
 
 The `settings.reviewStep` object contains settings for the Review Step experience. It defaults to `{}`. The following settings are available:
 
@@ -417,7 +417,7 @@ The `settings.reviewStep` object contains settings for the Review Step experienc
 <ResponseField name="transformDataPrompts" type="string[] | null" default="null">
   An array of custom prompt strings displayed as clickable suggestions in the AI "Transform Data" modal. When set to a non-empty array, these strings replace the built-in localized prompts shown to the user. `null` or an empty array falls back to the default prompts.
 
-  Requires [`enableUserTransformations`](#enableusertransformations) to be `true`.
+  Requires [`enableUserTransformations`](#param-enable-user-transformations) to be `true`.
 
   ```javascript
   settings: {
@@ -521,7 +521,7 @@ The `settings.reviewStep` object contains settings for the Review Step experienc
 </ResponseField>
 
 <ResponseField name="savePartialSession" type="boolean" default="false">
-  Requires [backendSyncMode](#backendsyncmode) = "FULL_DATA"
+  Requires [backendSyncMode](#param-backend-sync-mode) = "FULL_DATA"
 
   When enabled, Dromo will automatically save user progress throughout the import flow, allowing users to resume their session if they navigate away or close the browser.
 
@@ -537,7 +537,7 @@ The `settings.reviewStep` object contains settings for the Review Step experienc
   - Preventing data loss from accidental browser closures
   - Multi-session workflows where users return to complete imports later
 
-  **Note:** Completed imports automatically clear their saved session data. Use [`hydrationId`](#hydrationid) for new integrations, or [`sessionId`](#sessionid) for the legacy flow, to restore a saved session. See the [Session Saving & Restoration Guide](/guides/saving-progress) for the full security model and API reference.
+  **Note:** Completed imports automatically clear their saved session data. Use [`hydrationId`](#param-hydration-id) for new integrations, or [`sessionId`](#param-session-id) for the legacy flow, to restore a saved session. See the [Session Saving & Restoration Guide](/guides/saving-progress) for the full security model and API reference.
 
   ```javascript
   settings: {
@@ -548,7 +548,7 @@ The `settings.reviewStep` object contains settings for the Review Step experienc
 </ResponseField>
 
 <ResponseField name="sessionId" type="string" default="null">
-  Requires [backendSyncMode](#backendsyncmode) = "FULL_DATA"
+  Requires [backendSyncMode](#param-backend-sync-mode) = "FULL_DATA"
 
   Restores a previously saved import using the legacy session identifier. Sessions remain available for seven days after the most recent save.
 
@@ -563,14 +563,14 @@ The `settings.reviewStep` object contains settings for the Review Step experienc
     - **Data Review** → Restores full data grid and jumps to review step
   - Preserves all user work including mappings, transformations, and data edits
 
-  For new integrations, prefer [`hydrationId`](#hydrationid), which avoids exposing the long-lived session identifier to the browser. Store `sessionId` on your backend so it can create a fresh hydration token when the user returns.
+  For new integrations, prefer [`hydrationId`](#param-hydration-id), which avoids exposing the long-lived session identifier to the browser. Store `sessionId` on your backend so it can create a fresh hydration token when the user returns.
 
   **Use Cases:**
   - Resume workflows where users receive a session link to continue an import
   - Multi-step approval processes where different users complete different stages
   - Scheduled or delayed import completion
 
-  **Note:** Use with [`savePartialSession`](#savepartialsession) enabled to create sessions that can be restored. See the [Session Saving & Restoration Guide](/guides/saving-progress) for the full token lifecycle and API reference.
+  **Note:** Use with [`savePartialSession`](#param-save-partial-session) enabled to create sessions that can be restored. See the [Session Saving & Restoration Guide](/guides/saving-progress) for the full token lifecycle and API reference.
 
   ```javascript
   settings: {
@@ -581,7 +581,7 @@ The `settings.reviewStep` object contains settings for the Review Step experienc
 </ResponseField>
 
 <ResponseField name="hydrationId" type="string" default="null">
-  Requires [backendSyncMode](#backendsyncmode) = "FULL_DATA"
+  Requires [backendSyncMode](#param-backend-sync-mode) = "FULL_DATA"
 
   A short-lived signed access token used by the widget to create, read, update, and delete saved session state. The token identifies one session, so the widget does not need the raw `sessionId` when `hydrationId` is provided.
 

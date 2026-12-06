@@ -35,7 +35,7 @@ Here is an example of a few different valid field type configurations:
 
 ## Types
 
-### String[​](#string "Direct link to String")
+### String
 
 <div class="ml-8">
   > `type: "string"`
@@ -45,7 +45,7 @@ Here is an example of a few different valid field type configurations:
   The string type does not take any options.
 </div>
 
-### Number[​](#number "Direct link to Number")
+### Number
 
 <div class="ml-8">
   > `type: "number"`
@@ -64,7 +64,7 @@ Here is an example of a few different valid field type configurations:
   }
   ```
 
-#### For all kinds of numeric values[​](#for-all-kinds-of-numeric-values "Direct link to For all kinds of numeric values")
+#### For all kinds of numeric values
 
   The field type parses many common number formats and displays the number in a user-friendly format.
 
@@ -72,7 +72,7 @@ Here is an example of a few different valid field type configurations:
 
   Unless an output format is specified, the number is output to the result JSON as a number.
 
-#### Presets[​](#presets "Direct link to Presets")
+#### Presets
 
   The number type has several presets available to handle the most common number formats. You can use a preset by passing the name of the preset with the field type, such as `type: ["number", "usd"]`.
 
@@ -98,7 +98,7 @@ Here is an example of a few different valid field type configurations:
   | `percent_3`                                      | 0.1234560.34     | 12.346%34.000%         |
   | `percent_4`                                      | 0.123456780.34   | 12.3457%34.0000%       |
 
-#### Custom configuration[​](#custom-configuration "Direct link to Custom configuration")
+#### Custom configuration
 
   If none of the presets meet your needs, you can define your own rounding, display format and output format behavior.
 
@@ -106,16 +106,16 @@ Here is an example of a few different valid field type configurations:
 
   The `displayFormat` and `outputFormat` settings can be used for creating your own custom formats. The `displayFormat` is used for displaying the number to the user on the review screen. The `outputFormat`, if set, will determine how the number is output in the result JSON, as a string.
 
-  For more information on using `displayFormat` and `outputFormat`, see the [number formatting section](/reference/fields/field-types#number%E2%80%8B).
+  For more information on using `displayFormat` and `outputFormat`, see the [number formatting section](/reference/fields/field-types#number).
 
-#### Validating minimum and maximum[​](#validating-minimum-and-maximum "Direct link to Validating minimum and maximum")
+#### Validating minimum and maximum
 
   You can validate that the number falls within a given range using the `min` and `max` settings.
 
   The `min` and `max` settings are optional and you can specify none, one or both. If a given number falls below the `min` or above the `max`, a validation error will be added to the field.
 </div>
 
-### Date[​](#date "Direct link to Date")
+### Date
 
 <div class="ml-8">
   > `type: "date"`
@@ -131,7 +131,7 @@ Here is an example of a few different valid field type configurations:
   }
   ```
 
-#### For handling date values (with no time)[​](#for-handling-date-values-with-no-time "Direct link to For handling date values (with no time)")
+#### For handling date values (with no time)
 
   The date type parses dates in several formats including:
 
@@ -148,7 +148,7 @@ Here is an example of a few different valid field type configurations:
 
   ![Suggesting date fixes during the bulk edit step](/images/assets/images/date_fixing.png)
 
-#### Automatic Date Fixing[​](#automatic-date-fixing "Direct link to Automatic Date Fixing")
+#### Automatic Date Fixing
 
   You can control whether date format fixes are applied automatically or require user approval using the `autofix` parameter:
 
@@ -185,11 +185,11 @@ Here is an example of a few different valid field type configurations:
   | th-TH  | 27/3/2565              |
   | zh-CN  | 2022/3/27              |
 
-  You can define your own display and/or output formats with a format string. For more information, see the [datetime formatting section](/reference/fields/field-types#datetime%E2%80%8B).
+  You can define your own display and/or output formats with a format string. For more information, see the [datetime formatting section](/reference/fields/field-types#datetime).
 
 </div>
 
-### Datetime[​](#datetime "Direct link to Datetime")
+### Datetime
 
 <div class="ml-8">
   > `type: "datetime"`
@@ -205,7 +205,7 @@ Here is an example of a few different valid field type configurations:
   }
   ```
 
-#### For handling a date and time together in one field[​](#for-handling-a-date-and-time-together-in-one-field "Direct link to For handling a date and time together in one field")
+#### For handling a date and time together in one field
 
   The datetime type parses datetimes in several formats: ISO-8601, RFC-2822, and the configured display format in the configured locale.
 
@@ -228,10 +228,10 @@ Here is an example of a few different valid field type configurations:
   | th-TH  | 27/3/2565 15:20        |
   | zh-CN  | 2022/3/27 下午3:20       |
 
-  You can define your own display and/or output formats with a format string. For more information, see the [datetime formatting section](/reference/fields/field-types#datetime%E2%80%8B).
+  You can define your own display and/or output formats with a format string. For more information, see the [datetime formatting section](/reference/fields/field-types#datetime).
 </div>
 
-### Time[​](#time "Direct link to Time")
+### Time
 
 <div class="ml-8">
   > `type: "time"`
@@ -247,7 +247,7 @@ Here is an example of a few different valid field type configurations:
   }
   ```
 
-#### For handling a time-of-day independent of date (i.e., a clock time)[​](#for-handling-a-time-of-day-independent-of-date-ie-a-clock-time "Direct link to For handling a time-of-day independent of date (i.e., a clock time)")
+#### For handling a time-of-day independent of date (i.e., a clock time)
 
   The time type parses datetimes in several formats: ISO-8601, RFC-2822, and the configured display format in the configured locale.
 
@@ -268,10 +268,10 @@ Here is an example of a few different valid field type configurations:
   | de-DE  | 15:20                  |
   | zh-CN  | 下午3:20                 |
 
-  You can define your own display and/or output formats with a format string. For more information, see the [datetime formatting section](/reference/fields/field-types#datetime%E2%80%8B).
+  You can define your own display and/or output formats with a format string. For more information, see the [datetime formatting section](/reference/fields/field-types#datetime).
 </div>
 
-### Select[​](#select "Direct link to Select")
+### Select
 
 <div class="ml-8">
   > ```json
@@ -338,7 +338,7 @@ Here is an example of a few different valid field type configurations:
   </Expandable>
 </div>
 
-### Multi-Select[​](#multi-select "Direct link to Multi-Select")
+### Multi-Select
 
 <div class="ml-8">
   > ```json
@@ -366,7 +366,7 @@ Here is an example of a few different valid field type configurations:
   > }
   > ```
 
-#### For fields that allow selecting multiple values from predefined options[​](#for-fields-that-allow-selecting-multiple-values-from-predefined-options "Direct link to For fields that allow selecting multiple values from predefined options")
+#### For fields that allow selecting multiple values from predefined options
 
   Multi-select fields let users choose multiple values from predefined options. You must provide an array of valid `selectOptions`, where the `label` is shown in the UI; the `value` is saved in the output. The field outputs as an array of strings (`string[]`) containing the selected option values.
 
@@ -391,7 +391,7 @@ Here is an example of a few different valid field type configurations:
     For a given multi-select field, the labels, values, and alternate matches should be unique across all options. Each of these parameters is used to map imported data to select options, so conflicts will occur if multiple select options share the same matches.
   </Note>
 
-#### Delimiter Configuration[​](#delimiter-configuration "Direct link to Delimiter Configuration")
+#### Delimiter Configuration
 
   By default, multi-select fields parse input data using a comma (`,`) as the delimiter. You can customize this behavior:
 
@@ -417,7 +417,7 @@ Here is an example of a few different valid field type configurations:
   }
   ```
 
-#### Custom Values[​](#custom-values "Direct link to Custom Values")
+#### Custom Values
 
   By default, a value that doesn't match any option is an error. Set `allowCustom` to keep those values instead, the same way it works for [select fields](#select): the options become suggestions, values that match an option are still mapped to it, and any other value is accepted as typed.
 
@@ -443,7 +443,7 @@ Here is an example of a few different valid field type configurations:
     To flag new values without rejecting them, keep `allowCustom: true` and add a warning from a [row hook](/reference/hooks#row-hooks) when a value isn't in your list.
   </Tip>
 
-#### Many-to-One Mapping[​](#many-to-one-mapping "Direct link to Many-to-One Mapping")
+#### Many-to-One Mapping
 
   Multi-select fields support many-to-one column mapping by setting `manyToOne: true` on the field definition. This allows multiple source columns to be combined into a single multi-select field. This is useful when your input data has multiple columns that should be merged into one multi-select output.
 
@@ -466,14 +466,14 @@ Here is an example of a few different valid field type configurations:
   }
   ```
 
-#### Validation[​](#validation "Direct link to Validation")
+#### Validation
 
   Multi-select fields automatically validate that all selected values match one of the provided select options. A value that matches none of them results in an error message on the review screen, unless [`allowCustom`](#custom-values) is `true`, in which case the value is kept as entered and no error is shown.
 
   The field also checks for duplicate values within the same cell and displays a warning (not an error) if duplicates are found.
 </div>
 
-### Checkbox[​](#checkbox "Direct link to Checkbox")
+### Checkbox
 
 > `type: "checkbox"`
 
@@ -483,7 +483,7 @@ Here is an example of a few different valid field type configurations:
   When importing, the following case-insensitive values are considered false: `""` (empty cell), `"0"`, `"off"`, `"n"`, `"no"`, `"false"`, `"disabled"`. All other values are considered true.
 </div>
 
-### Email[​](#email "Direct link to Email")
+### Email
 
 <div class="ml-8">
   > `type: "email"`
@@ -491,7 +491,7 @@ Here is an example of a few different valid field type configurations:
   Email fields are strings with built-in validation per the [HTML5 spec](https://html.spec.whatwg.org/multipage/input.html#email-state-\(type=email\)). There are some additional constraints: single domains (such as `contact@dromo`, with no TLD) and IP addresses are not allowed in the host portion.
 </div>
 
-### Country[​](#country "Direct link to Country")
+### Country
 
 <div class="ml-8">
   > `type: "country"`
@@ -502,7 +502,7 @@ Here is an example of a few different valid field type configurations:
   Country fields validate values against a list of valid country codes (either ISO 3166 alpha-2 or alpha-3) based on the `format` option. If not specified, "2-letter" is used.
 </div>
 
-### Phone number[​](#phone-number "Direct link to Phone number")
+### Phone number
 
 <div class="ml-8">
   > `type: "phone-number"`
@@ -519,7 +519,7 @@ Here is an example of a few different valid field type configurations:
   Use format: `"both"` with a country to accept both international and national formats. All values are displayed and output in international format.
 </div>
 
-### Social Security Number[​](#social-security-number "Direct link to Social Security Number")
+### Social Security Number
 
 <div class="ml-8">
   > `type: "ssn"`
@@ -530,7 +530,7 @@ Here is an example of a few different valid field type configurations:
   Social security number fields can be used to validate US SSNs. The input can be either 9 digits or 11 digits with dashes. The output is a string of digits, optionally including dashes if `outputDash` is set to `true`. This (obviously) does not validate the actual SSN.
 </div>
 
-### Domain[​](#domain "Direct link to Domain")
+### Domain
 
 <div class="ml-8">
   > `type: "domain"`
@@ -543,7 +543,7 @@ Here is an example of a few different valid field type configurations:
   If you need a field that accepts paths and query params, consider using an URL field.
 </div>
 
-### URL[​](#url "Direct link to URL")
+### URL
 
 <div class="ml-8">
   > `type: "url"`
@@ -556,7 +556,7 @@ Here is an example of a few different valid field type configurations:
   The value of the URL will be normalized to strip extra dashes and relative path references. For example, an input of https:///dromo.io/foo/../bar is a valid URL, but will be normalized to the value `https://dromo.io/bar`.
 </div>
 
-### US State/Territory[​](#us-stateterritory "Direct link to US State/Territory")
+### US State/Territory
 
 <div class="ml-8">
   > `type: "us-state-territory"`
@@ -564,7 +564,7 @@ Here is an example of a few different valid field type configurations:
   US State/Territory fields can be used to validate values against standard US state and territory postal codes. The input can be both 2-letter ISO state/territory codes or 4-letter codes. e.g. `AL` or `US-AL`. The output is a 2-letter code.
 </div>
 
-### US Zipcode[​](#us-zipcode "Direct link to US Zipcode")
+### US Zipcode
 
 <div class="ml-8">
   > `type: "us-zip-code"`
@@ -581,7 +581,7 @@ Here is an example of a few different valid field type configurations:
 
 </div>
 
-### UUID[​](#uuid "Direct link to UUID")
+### UUID
 
 <div class="ml-8">
   > `type: "uuid"`

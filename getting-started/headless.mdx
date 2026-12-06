@@ -4,15 +4,15 @@ icon: "server"
 description: "The Headless API allows you to import CSVs and spreadsheet files via an API"
 ---
 
-With Headless, you can send a file or JSON payload to Dromo and specify a [schema](/#defining-a-schema) that defines the desired shape and constraints of the final data file.
+With Headless, you can send a file or JSON payload to Dromo and specify a [schema](/reference/fields/fields) that defines the desired shape and constraints of the final data file.
 
 If the import is successful, Dromo returns cleaned data in JSON format, just like an embedded import. If there are issues (e.g., missing columns or validation errors), Dromo provides a URL for users to resolve them via the embedded interface.
 
-## Prerequisite[​](#prerequisite "Direct link to Activation")
+## Prerequisite
 
 The Headless API is a premium add-on to the [Dromo Enterprise Plan](https://dromo.io/pricing), [get in touch](mailto:support@dromo.io) and we can get you ready to go!
 
-## Using the Headless Importer[​](#using-the-headless-importer "Direct link to Using the Headless Importer")
+## Using the Headless Importer
 
 A headless import can be run either on a file or a JSON object. The steps below walk through the procedure for either type of import.
 
@@ -135,7 +135,7 @@ curl \
   -d '{
     "schema_id": "4eefe3fe-7181-4562-aa28-8cfe1c5bdf1b",
     "settings": {
-      "allowInvalidSubmit": true
+      "invalidDataBehavior": "INCLUDE_INVALID_ROWS"
     },
     "original_filename": "data.csv"
   }'
@@ -187,10 +187,10 @@ curl \
 Dromo returns `import_metadata` unchanged when you [retrieve the import](/api-reference/headless/retrieve-headless-import), and under `data.headless.import_metadata` in [webhooks](/reference/webhooks) for the import. It is not included when you list imports.
 
 <Note>
-  This is separate from the [`importMetadata` setting](/reference/settings/settings#importmetadata) used by the embedded importer, which has its own limits and appears as `data.import_metadata` in webhooks.
+  This is separate from the [`importMetadata` setting](/reference/settings/settings#param-import-metadata) used by the embedded importer, which has its own limits and appears as `data.import_metadata` in webhooks.
 </Note>
 
-## Handling Import Results[​](#handling-import-results "Direct link to Handling Import Results")
+## Handling Import Results
 
 You can query for the current import status using the [retrieve headless import endpoint](/api-reference/headless/retrieve-headless-import). The import status will be one of the following:
 
@@ -201,7 +201,7 @@ You can query for the current import status using the [retrieve headless import 
 - `NEEDS_REVIEW`: The import could not be completed due to data validation errors, and requires human attention.
 - `FAILED`: The import encountered a fatal error, and cannot be processed.
 
-### Successful import[​](#successful-import "Direct link to Successful import")
+### Successful import
 
 If the import data did not have any issues, the import will be in the `SUCCESSFUL` state.
 
@@ -240,7 +240,7 @@ The response will contain a presigned URL that you can use to download the data:
 
 2.  **Legacy webhookUrl (DEPRECATED)**:
 
-         If you define a [legacy webhookUrl](/reference/settings/settings#webhookurl) in your schema, it will still fire when the import completes successfully, but this method is deprecated and may be removed in the future.
+         If you define a [legacy webhookUrl](/reference/settings/settings#param-webhook-url) in your schema, it will still fire when the import completes successfully, but this method is deprecated and may be removed in the future.
 
 **Alternative: Polling for completion**
 
@@ -266,7 +266,7 @@ curl \
   recommended to avoid hitting these limits.
 </Warning>
 
-### Import needs review[​](#import-needs-review "Direct link to Import needs review")
+### Import needs review
 
 If the import has issues that need manual review, the import will be in the `NEEDS_REVIEW` state.
 
@@ -274,13 +274,13 @@ This can happen for several reasons:
 
 - The header row could not be determined
 - The columns could not be mapped automatically
-- There are failing data validations, and [invalidDataBehavior](/reference/settings/settings#invaliddatabehavior) is set to `BLOCK_SUBMIT`
+- There are failing data validations, and [invalidDataBehavior](/reference/settings/settings#param-invalid-data-behavior) is set to `BLOCK_SUBMIT`
 
 When an import is in the `NEEDS_REVIEW` state, the data returned by the [retrieve headless import endpoint](/api-reference/headless/retrieve-headless-import) will include a `"review_url"` field. This is a URL which you can navigate to in a browser to resolve the import issues using Dromo's import UI.
 
 After resolving the issues and completing the import, the import will transition to the `SUCCESSFUL` state.
 
-### Import failed[​](#import-failed "Direct link to Import failed")
+### Import failed
 
 An import will enter the `FAILED` state if it has an unrecoverable error.
 
@@ -293,7 +293,7 @@ Some examples of unrecoverable errors are:
 
 Failed imports do not have results and also do not have a review URL.
 
-## Rate Limits[​](#rate-limits "Direct link to Rate Limits")
+## Rate Limits
 
 The Headless API has the following rate limits:
 
