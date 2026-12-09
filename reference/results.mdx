@@ -3,7 +3,7 @@ title: "Import Results Callbacks and Metadata"
 description: "Reference for Dromo's onResults and beforeFinish callbacks, returned row data, import metadata, and completion control."
 ---
 
-## The `onResults` callback[​](#the-onresults-callback "Direct link to the-onresults-callback")
+## The `onResults` callback
 
 This callback is called when the user completes the import flow. `onResults` is called with two arguments.
 
@@ -21,14 +21,14 @@ This callback is called when the user completes the import flow. `onResults` is 
 
   The keys of each object will be the field keys of each mapped field, and the values will be the final value of that field, based on the field's type.
 
-  **Note: If a field is [`manyToOne`](/reference/fields/field-types#manytoone), the value will be an array.**
+  **Note: If a field is [`manyToOne`](/reference/fields/field-types#many-to-one-mapping), the value will be an array.**
 </ResponseField>
 
 <ResponseField name="metadata" type="object">
   <ResponseField name="id" type="string | null">
     Dromo assigns a unique ID to each completed import that is synced to the backend. This ID can be used to retrieve the import from the [Dromo API](/api-reference).
 
-    If [`backendSyncMode`](/reference/settings/settings#backendsyncmode) is `"DISABLED"`, the import ID will be `null`.
+    If [`backendSyncMode`](/reference/settings/settings#param-backend-sync-mode) is `"DISABLED"`, the import ID will be `null`.
   </ResponseField>
 
   <ResponseField name="filename" type="string | null">
@@ -38,11 +38,11 @@ This callback is called when the user completes the import flow. `onResults` is 
   </ResponseField>
 
   <ResponseField name="importIdentifier" type="string">
-    The [`importIdentifier`](/reference/settings/settings#importidentifier) of this import
+    The [`importIdentifier`](/reference/settings/settings#param-import-identifier) of this import
   </ResponseField>
 
   <ResponseField name="importMetadata" type="Record<string, string | number | boolean | null> | null">
-    The [`importMetadata`](/reference/settings/settings#importmetadata) attached to this import, or `null` if none was set
+    The [`importMetadata`](/reference/settings/settings#param-import-metadata) attached to this import, or `null` if none was set
   </ResponseField>
 
   <ResponseField name="user" type="User">
@@ -73,26 +73,26 @@ This callback is called when the user completes the import flow. `onResults` is 
     </ResponseField>
 
     <ResponseField name="manyToOne" type="boolean">
-      Indicates if this field is [manyToOne](/reference/fields/field-types#manytoone).
+      Indicates if this field is [manyToOne](/reference/fields/field-types#many-to-one-mapping).
     </ResponseField>
 
     <ResponseField name="fileHeaders" type="string[]">
-      The headers that were mapped to the field if it is [manyToOne](/reference/fields/field-types#manytoone).
+      The headers that were mapped to the field if it is [manyToOne](/reference/fields/field-types#many-to-one-mapping).
     </ResponseField>
 
     <ResponseField name="fileHeaderIndexes" type="number[]">
-      The indexes of columns that were mapped to a [manyToOne](/reference/fields/field-types#manytoone) field.
+      The indexes of columns that were mapped to a [manyToOne](/reference/fields/field-types#many-to-one-mapping) field.
     </ResponseField>
   </ResponseField>
 </ResponseField>
 
-## The `onCancel` callback[​](#the-oncancel-callback "Direct link to the-oncancel-callback")
+## The `onCancel` callback
 
 This callback is called if the user exits from the import without completing it.
 
 `onCancel` does not receive any arguments.
 
-## The `beforeFinish` callback[​](#the-beforefinish-callback "Direct link to the-beforefinish-callback")
+## The `beforeFinish` callback
 
 Sometimes, you may wish to perform validation on the final result data before the user leaves the import.
 
@@ -116,11 +116,11 @@ Otherwise, if nothing is returned from the `beforeFinish` callback (or any other
   </ResponseField>
 
   <ResponseField name="importIdentifier" type="string">
-    The [`importIdentifier`](/reference/settings/settings#importidentifier) of this import
+    The [`importIdentifier`](/reference/settings/settings#param-import-identifier) of this import
   </ResponseField>
 
   <ResponseField name="importMetadata" type="Record<string, string | number | boolean | null> | null">
-    The [`importMetadata`](/reference/settings/settings#importmetadata) attached to this import, or `null` if none was set
+    The [`importMetadata`](/reference/settings/settings#param-import-metadata) attached to this import, or `null` if none was set
   </ResponseField>
 
   <ResponseField name="user" type="User">
@@ -151,15 +151,15 @@ Otherwise, if nothing is returned from the `beforeFinish` callback (or any other
     </ResponseField>
 
     <ResponseField name="manyToOne" type="boolean">
-      Indicates if this field is [manyToOne](/reference/fields/field-types#manytoone).
+      Indicates if this field is [manyToOne](/reference/fields/field-types#many-to-one-mapping).
     </ResponseField>
 
     <ResponseField name="fileHeaders" type="string[]">
-      The headers that were mapped to the field if it is [manyToOne](/reference/fields/field-types#manytoone).
+      The headers that were mapped to the field if it is [manyToOne](/reference/fields/field-types#many-to-one-mapping).
     </ResponseField>
 
     <ResponseField name="fileHeaderIndexes" type="number[]">
-      The indexes of columns that were mapped to a [manyToOne](/reference/fields/field-types#manytoone) field.
+      The indexes of columns that were mapped to a [manyToOne](/reference/fields/field-types#many-to-one-mapping) field.
     </ResponseField>
   </ResponseField>
 </ResponseField>
@@ -177,9 +177,9 @@ Otherwise, if nothing is returned from the `beforeFinish` callback (or any other
   ```
 </CodeGroup>
 
-## Custom fields[​](#custom-fields "Direct link to Custom fields")
+## Custom fields
 
-If you have enabled [`allowCustomFields`](/reference/settings/settings#allowcustomfields), it will allow the user to add custom fields that are not part of the field schema. The name of the custom field will be added as a key to the result objects.
+If you have enabled [`allowCustomFields`](/reference/settings/settings#param-allow-custom-fields), it will allow the user to add custom fields that are not part of the field schema. The name of the custom field will be added as a key to the result objects.
 
 As an example, if the user defines a column name "fav\_color", the response would look like the following:
 

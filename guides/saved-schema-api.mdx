@@ -28,7 +28,7 @@ Schemas have the following fields:
 <ResponseField name="settings" type="Settings" required>
   Saved schemas accept the serializable settings defined by the API schema. This includes the `uploadStep`, `matchingStep`, `matchValuesStep`, and `reviewStep` objects, `autoMapHeaders`, `skipBulkFixStep`, `textOverrides` and `savePartialSession`.
 
-  [`importMetadata`](/reference/settings/settings#importmetadata) is not accepted, because it belongs to one import rather than to the schema. Set it when you open the importer, with the `importMetadata` setting or [`setImportMetadata`](/reference/hooks#instancesetimportmetadata).
+  [`importMetadata`](/reference/settings/settings#param-import-metadata) is not accepted, because it belongs to one import rather than to the schema. Set it when you open the importer, with the `importMetadata` setting or [`setImportMetadata`](/reference/hooks#instance-setimportmetadata).
 
   A request with a setting the API doesn't recognize is rejected with a `400` error.
 

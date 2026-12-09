@@ -48,7 +48,7 @@ Once you have an instance, you can register callbacks and configure its behavior
 </ResponseField>
 
 <ResponseField name="registerBatchRowHook(callback: BatchRowHookFn) => void">
-  Registers an initialization-only [batch row hook](/reference/hooks#batch-row-hooks). The callback receives one bounded slice of rows and its one-based batch number. Configure the maximum slice size with [`batchRowHookBatchSize`](/reference/settings/settings#batchrowhookbatchsize).
+  Registers an initialization-only [batch row hook](/reference/hooks#batch-row-hooks). The callback receives one bounded slice of rows and its one-based batch number. Configure the maximum slice size with [`batchRowHookBatchSize`](/reference/settings/settings#param-batch-row-hook-batch-size).
 </ResponseField>
 
 <ResponseField name="registerStepHook(stepHookType: &quot;UPLOAD_STEP&quot; | &quot;REVIEW_STEP&quot; | &quot;REVIEW_STEP_POST_HOOKS&quot; | &quot;REVIEW_STEP_PRE_SUBMIT&quot;, callback: StepHookFn) => void">
@@ -68,7 +68,7 @@ Once you have an instance, you can register callbacks and configure its behavior
 </ResponseField>
 
 <ResponseField name="setImportMetadata(importMetadata: Record<string, string | number | boolean | null> | null) => Promise<void>">
-  Sets, replaces or clears the [`importMetadata`](/reference/settings/settings#importmetadata) attached to the import. Call it before `open()`, which is how you attach metadata when using a saved schema, or while the importer is open. Pass `null` to clear it. See [`setImportMetadata`](/reference/hooks#instancesetimportmetadata) for details.
+  Sets, replaces or clears the [`importMetadata`](/reference/settings/settings#param-import-metadata) attached to the import. Call it before `open()`, which is how you attach metadata when using a saved schema, or while the importer is open. Pass `null` to clear it. See [`setImportMetadata`](/reference/hooks#instance-setimportmetadata) for details.
 </ResponseField>
 
 <ResponseField name="abortImport(error: { code: string, message: string }) => Promise<void>">
