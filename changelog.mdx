@@ -3,6 +3,18 @@ title: "Changelog"
 description: "Review Dromo product releases, new SDK and API capabilities, behavior changes, accessibility improvements, and bug fixes."
 ---
 
+<Update label="December 2026" description="API update" tags={["Headless API"]}>
+
+## Bulk Headless Imports
+
+Create the import records for a whole batch of files in one request.
+
+- **`POST /api/v1/headless/imports/bulk/`**: Creates up to 10 headless imports at once and returns an `upload` URL for each file. Each item takes the same body as a single create. If any item is invalid, none are created.
+
+See [Importing Many Files](/getting-started/headless#importing-many-files) for an example.
+
+</Update>
+
 <Update label="November 2026" description="Dashboard update" tags={["Storage", "Dashboard"]}>
 
 ## Manage Bring Your Own Storage in the Dashboard
