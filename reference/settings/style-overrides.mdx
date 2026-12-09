@@ -79,6 +79,12 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
         <ResponseField name="backdropBlur" type="boolean" default="true">
           Whether to apply a blur effect to the background when modals are open
         </ResponseField>
+
+        <ResponseField name="fullScreen" type="boolean" default="false">
+          Whether the importer fills the whole viewport instead of opening as a centered modal over your page. When `true`, the importer has no margin, rounded corners, shadow or backdrop, and `borderRadius` is ignored for the importer window.
+
+          The default (`false`) keeps the centered modal layout. Has no effect when the importer is embedded with `initInline`, since your page already controls that container.
+        </ResponseField>
       </div>
     </ResponseField>
 
@@ -263,21 +269,59 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
         <ResponseField name="rejectBorderColor" type="string">
           The border color when the dragged file cannot be accepted
         </ResponseField>
+
+        <ResponseField name="showColumnPreview" type="boolean" default="true">
+          Whether to show the faded preview of your schema's columns inside the dropzone. Set to `false` for a plain dropzone.
+        </ResponseField>
       </div>
     </ResponseField>
 
     <ResponseField name="helpText" type="object" default="{}">
-      Style overrides for the help text boxes
+      Style overrides for the help text boxes shown by each step's `helpText` setting
 
       <div className="ml-8">
-        <ResponseField name="textColor" type="string">
+        <ResponseField name="textColor" type="string" default="#003B94">
           The text color of the help text
         </ResponseField>
 
-        <ResponseField name="backgroundColor" type="string">
+        <ResponseField name="backgroundColor" type="string" default="rgba(133, 182, 255, 0.3)">
           The background color of the help text box
         </ResponseField>
+
+        <ResponseField name="showIcon" type="boolean" default="true">
+          Whether to show the info icon at the start of the help text
+        </ResponseField>
+
+        <ResponseField name="border" type="string" default="none">
+          The border of the help text box, as a CSS `border` value (for example `1px solid #d1d5db`)
+        </ResponseField>
+
+        <ResponseField name="borderRadius" type="string" default="0.5rem">
+          The corner radius of the help text box
+        </ResponseField>
+
+        <ResponseField name="padding" type="string" default="0.5rem">
+          The padding inside the help text box
+        </ResponseField>
+
+        <ResponseField name="fontSize" type="string" default="0.875rem">
+          The font size of the help text
+        </ResponseField>
+
+        <ResponseField name="fontWeight" type="string" default="500">
+          The font weight of the help text
+        </ResponseField>
       </div>
+
+      To show help text as a plain subtitle instead of a box, hide the icon and remove the background and padding:
+
+      ```javascript
+      helpText: {
+        showIcon: false,
+        backgroundColor: "transparent",
+        padding: "0",
+      }
+      ```
     </ResponseField>
 
     <ResponseField name="stepperBar" type="object" default="{}">
@@ -504,7 +548,7 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
     </ResponseField>
 
     <ResponseField name="errorNavigator" type="object" default="{}">
-      Style overrides for the Error Navigator panel shown during the Review Step when [`enableNavigatingErrors`](/reference/settings/settings#enablenavigatingerrors) is `true`. All color values accept any valid CSS color string (hex, rgb, hsl, CSS variables, etc.).
+      Style overrides for the Error Navigator panel shown during the Review Step when [`enableNavigatingErrors`](/reference/settings/settings#param-enable-navigating-errors) is `true`. All color values accept any valid CSS color string (hex, rgb, hsl, CSS variables, etc.).
 
       <div className="ml-8">
         <ResponseField name="errorColor" type="string" default="#CD0013">

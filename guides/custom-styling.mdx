@@ -128,6 +128,20 @@ const settings = {
 }
 ```
 
+### Full-Screen Layout
+
+- **`fullScreen`** - Boolean (default `false`). When `true`, the importer fills the whole viewport instead of opening as a centered modal: no margin, rounded corners, shadow or backdrop. Leave it unset to keep the default centered modal. It has no effect when the importer is embedded with `initInline`.
+
+```js
+const settings = {
+  styleOverrides: {
+    global: {
+      fullScreen: true
+    }
+  }
+}
+```
+
 ## Button Styling
 
 Dromo uses three button types throughout the interface: primary (main actions), secondary (alternative actions), and tertiary (subtle actions). Each button type can be fully customized with normal and hover states.
@@ -466,6 +480,7 @@ The dropzone is the drag-and-drop area on the upload screen where users can drop
 - **`activeBorderColor`** - Border color while a file is being dragged over the dropzone
 - **`acceptBorderColor`** - Border color when the dragged file is accepted
 - **`rejectBorderColor`** - Border color when the dragged file is rejected
+- **`showColumnPreview`** - Show the faded preview of your schema's columns inside the dropzone (boolean, default `true`)
 
 <Tip>
   A dashed border is commonly used for dropzones to visually distinguish them as interactive upload areas. Consider using your brand's accent color for the border when a file is being dragged over the dropzone.
@@ -498,6 +513,12 @@ Help text appears throughout the interface to provide guidance, tips, and contex
 
 - **`textColor`** - Color of help text
 - **`backgroundColor`** - Background color for help text sections (if applicable)
+- **`showIcon`** - Show the info icon (boolean, default `true`)
+- **`border`** - CSS border for the help text box (default `none`)
+- **`borderRadius`** - Corner radius (default `0.5rem`)
+- **`padding`** - Inner padding (default `0.5rem`)
+- **`fontSize`** - Font size (default `0.875rem`)
+- **`fontWeight`** - Font weight (default `500`)
 
 **Use cases:**
 - Instructions on the upload screen
@@ -514,6 +535,26 @@ const settings = {
   }
 }
 ```
+
+To show help text as a plain subtitle under the step title rather than a box:
+
+```js
+const settings = {
+  styleOverrides: {
+    helpText: {
+      showIcon: false,
+      backgroundColor: "transparent",
+      padding: "0",
+      textColor: "#486581",
+      fontWeight: "400"
+    }
+  }
+}
+```
+
+<Tip>
+  To change the wording of step titles, subtitles and step names, use [`textOverrides.ui`](/reference/settings/settings#param-text-overrides).
+</Tip>
 
 ### Stepper Bar (Progress Indicator)
 
@@ -579,7 +620,7 @@ const settings = {
 
 ### Error Navigator
 
-The Error Navigator is available when [`reviewStep.enableNavigatingErrors`](/reference/settings/settings#enablenavigatingerrors) is enabled. Its colors and icons can be customized independently from the data table.
+The Error Navigator is available when [`reviewStep.enableNavigatingErrors`](/reference/settings/settings#param-enable-navigating-errors) is enabled. Its colors and icons can be customized independently from the data table.
 
 - **`errorColor`** - Color of error indicators, messages, and the error count
 - **`warningColor`** - Color of warning indicators and messages

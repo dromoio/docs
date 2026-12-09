@@ -116,19 +116,19 @@ Your iframe page communicates with Dromo by posting messages to `window.parent`.
 The `uploader` instance passed to `onMessage` exposes the following methods. These are the same mutation methods available in [step hooks](/reference/hooks#the-dromo-uploader-instance).
 
 <ResponseField name="addField(field, position?) => Promise<void>">
-  Dynamically add a field to the import schema. See [`instance.addField`](/reference/hooks#instanceaddfield).
+  Dynamically add a field to the import schema. See [`instance.addField`](/reference/hooks#instance-addfield).
 </ResponseField>
 
 <ResponseField name="removeField(key) => Promise<void>">
-  Remove a field from the schema. See [`instance.removeField`](/reference/hooks#instanceremovefield).
+  Remove a field from the schema. See [`instance.removeField`](/reference/hooks#instance-removefield).
 </ResponseField>
 
 <ResponseField name="addRows(rows) => Promise<string[]>">
-  Inject rows into the dataset. Returns the IDs of the added rows. See [`instance.addRows`](/reference/hooks#instanceaddrows).
+  Inject rows into the dataset. Returns the IDs of the added rows. See [`instance.addRows`](/reference/hooks#instance-addrows).
 </ResponseField>
 
 <ResponseField name="removeRows(ids) => Promise<void>">
-  Remove rows from the dataset by ID. See [`instance.removeRows`](/reference/hooks#instanceremoverows).
+  Remove rows from the dataset by ID. See [`instance.removeRows`](/reference/hooks#instance-removerows).
 </ResponseField>
 
 <ResponseField name="setUser(user) => Promise<void>">

@@ -6,7 +6,7 @@ description: "Create, configure, test, and manage Dromo import schemas visually 
 Dromo's Schema Studio streamlines creating a schema, so you can start working with Dromo.
 
 
-## Creating a Schema[​](#creating-a-schema "Direct link to Creating a Schema")
+## Creating a Schema
 
 <Check>
   [Click here to get started with Schema Studio now!](https://dashboard.dromo.io/public/schemas/create)
@@ -29,9 +29,9 @@ Once you've [logged into](https://dashboard.dromo.io/auth/login) your Dromo acco
     You can optionally configure the importer's:
 
     * title
-    * behavior for [invalid data](/reference/settings/settings#invaliddatabehavior)
+    * behavior for [invalid data](/reference/settings/settings#param-invalid-data-behavior)
     * a [webhook URL](/reference/webhooks) where new submissions are sent
-    * ability to let users add [custom fields](/reference/settings/settings#allowcustomfields)
+    * ability to let users add [custom fields](/reference/settings/settings#param-allow-custom-fields)
     * private mode settings
 
     <Info>
@@ -144,8 +144,18 @@ dromo.setUser(user);
 ```
 </CodeGroup>
 
+### Import metadata
 
-### Development Mode[​](#development-mode "Direct link to Development mode")
+To tag each import with information from your app, such as the asset or account it belongs to, call [`setImportMetadata`](/reference/hooks#instance-setimportmetadata) before opening the importer. The metadata is stored with the import, returned in your results and webhooks, and shown in the dashboard.
+
+<CodeGroup>
+```javascript
+dromo.setImportMetadata({ assetId: "A-1042" });
+```
+</CodeGroup>
+
+
+### Development Mode
 
 The `DromoUploader` offers a "development mode" for testing import flows or iterating on finishing touches. Dromo doesn't charge you for data you import in development mode, but you are restricted to only importing 100 rows for any given file.
 

@@ -3,23 +3,123 @@ title: "Changelog"
 description: "Review Dromo product releases, new SDK and API capabilities, behavior changes, accessibility improvements, and bug fixes."
 ---
 
-<Update label="October 2026" description="Upcoming" tags={["Headless API", "Hooks"]}>
+<Update label="December 2026" description="API update" tags={["Headless API"]}>
+
+## Bulk Headless Imports
+
+Create the import records for a whole batch of files in one request.
+
+- **`POST /api/v1/headless/imports/bulk/`**: Creates up to 10 headless imports at once and returns an `upload` URL for each file. Each item takes the same body as a single create. If any item is invalid, none are created.
+
+See [Importing Many Files](/getting-started/headless#importing-many-files) for an example.
+
+</Update>
+
+<Update label="November 2026" description="Dashboard update" tags={["Storage", "Dashboard"]}>
+
+## Manage Bring Your Own Storage in the Dashboard
+
+Organizations using Bring Your Own Storage can now manage their storage settings and rotate their keys themselves, without sending credentials to Dromo.
+
+- **Set up in the dashboard**: Organization admins choose their storage (Amazon S3 by access key or IAM role, Azure Blob Storage by account key or SAS token, or Google Cloud Storage) and enter its settings under **Bring your own → Storage**.
+- **Key rotation**: Enter a new key and save. Dromo writes a test file to your storage first and only switches over if that works, so a mistyped key never interrupts imports.
+- **Test connection**: Check at any time that Dromo can still write to your storage.
+- **Secrets stay secret**: Keys are stored encrypted and can't be read back.
+
+See [managing storage in the dashboard](/guides/bring-your-own-storage#managing-storage-in-the-dashboard) in the Bring Your Own Storage guide.
+
+</Update>
+
+<Update label="November 2026" description="Importer update" tags={["Validation", "Customization"]}>
+
+## Custom Values in Multi-Select Fields
+
+Multi-select fields can now accept values that aren't in their options, the same way select fields can. Use it for lists where your options are suggestions rather than the only accepted values, such as tags or names.
+
+- **`allowCustom`**: A new multi-select type option. Set it to `true` to keep values outside `selectOptions` instead of flagging them as errors. Values that match an option are still mapped to it, and users can add a new value in the review table by typing it and pressing Enter.
+
+See [custom values](/reference/fields/field-types#custom-values) in the Field Types reference.
+
+</Update>
+
+<Update label="November 2026" description="SDK v2.23.0" tags={["Column Matching", "Customization"]}>
+
+## Leave Fields Out of Automatic Column Matching
+
+You can now stop Dromo from matching columns to a field automatically, so your users choose for themselves whether to map it. In an update import, for example, the ID column can match on its own while every other column waits for the user to opt in.
+
+- **`autoMatch`**: A new field option. Set it to `false` to leave the field out of exact, fuzzy and AI matching and out of remembered mappings. Users can still match it by hand, and the column matching step is never skipped while such a field is in the schema. Headless imports ignore it. The TypeScript type ships in `dromo-uploader-js`, `dromo-uploader-react` and `dromo-uploader-angular` 2.23.0.
+
+See [leaving fields out of automatic matching](/reference/fields/fields#leaving-fields-out-of-automatic-matching) in the Fields reference.
+
+</Update>
+
+<Update label="November 2026" description="Dashboard update" tags={["AI", "Dashboard"]}>
+
+## Bring Your Own AI
+
+Your organization can now run Dromo's AI features on its own AI provider account instead of Dromo's, so import data sent to AI goes only to an account you control.
+
+- **Providers**: OpenAI (including Azure OpenAI and other OpenAI-compatible endpoints), Anthropic, Amazon Bedrock and Google Gemini.
+- **Covers every AI feature**: AI column matching, AI transformations, hook generation and Dr. Dromo use your provider and key. A failed request is never retried on Dromo's account.
+- **Dr. Dromo**: The dashboard assistant also runs on your provider and models, for schema generation, answers and every other step, so your schemas and sample files reach only your AI account.
+- **Set up in the dashboard**: Organization admins choose a provider, enter credentials and pick models under **My organization → AI provider**, then check it with **Test connection**. Keys are stored encrypted and can't be read back.
+- **AI column matching for Claude**: Anthropic and Bedrock have no embeddings, so column matching uses your lightweight model instead.
+
+Bring Your Own AI is enabled per organization; contact the Dromo team to turn it on. See the [Bring Your Own AI guide](/guides/bring-your-own-ai) for details.
+
+</Update>
+
+<Update label="November 2026" description="SDK v2.22.0" tags={["Developer Tools", "Webhooks", "Dashboard"]}>
+
+## Import Metadata
+
+You can now attach your own key/value pairs to each import, such as the ID of the asset or account the data belongs to. Dromo stores them with the import and hands them back wherever you work with imports.
+
+- **`importMetadata`**: A new setting that takes an object of string, number, boolean or `null` values.
+- **`setImportMetadata`**: A new importer method to set or change the metadata before or during an import. Use it to attach metadata when you load a saved schema.
+- **Results and webhooks**: The metadata comes back as `importMetadata` in result metadata and as `import_metadata` in import webhooks and the Imports API.
+- **Dashboard**: Each import's page shows its metadata, and the imports list can be filtered by a metadata key and value.
+
+See [`importMetadata`](/reference/settings/settings#param-import-metadata) in the Settings reference for details.
+
+</Update>
+
+<Update label="November 2026" description="Importer update" tags={["Customization", "Styling"]}>
+
+## Full-Screen Importer Layout
+
+The importer can now fill the whole screen instead of opening as a centered modal.
+
+- **`styleOverrides.global.fullScreen`**: Set to `true` to have the importer fill the viewport, with no margin, rounded corners, shadow or backdrop. It defaults to `false`, so the importer still opens as a centered modal unless you turn this on. It has no effect when the importer is embedded with `initInline`.
+
+See [`fullScreen`](/reference/settings/style-overrides#param-full-screen) in the Style Overrides reference.
+
+</Update>
+
+<Update label="October 2026" description="Importer update" tags={["Customization", "Styling"]}>
+
+## More Text and Style Customization
+
+More of the importer's wording and layout can now be customized. Nothing changes unless you set the new options.
+
+- **Header title**: `textOverrides.ui.HEADER_TITLE` adds a title in the top-left of the header bar.
+- **Step names, titles and subtitles**: new [`textOverrides.ui`](/reference/settings/settings#param-text-overrides) keys rename the steps in the step bar (`STEP_UPLOAD`, `STEP_SET_HEADER`, `STEP_MATCH_COLUMNS`, `STEP_BULK_FIX`, `STEP_REVIEW`) and set the titles and subtitles of the header row, Column Matching and Bulk Fix steps. Subtitles can span several lines with `\n`.
+- **Help text**: [`styleOverrides.helpText`](/reference/settings/style-overrides) now accepts `showIcon`, `border`, `borderRadius`, `padding`, `fontSize` and `fontWeight`, so help text can be styled as a plain subtitle.
+- **Upload dropzone**: `styleOverrides.dropzone.showColumnPreview: false` hides the faded column preview inside the dropzone.
+- **Confirmation message**: HTML passed to [`setConfirmationMessage`](/reference/hooks#instance-setconfirmationmessage) now renders as formatted content, including titles, bold text and line breaks. Previously the tags were shown as plain text. Plain-text messages, including text wrapped in a single `<div>`, look the same as before.
+
+</Update>
+
+<Update label="October 2026" description="SDK v2.19.0" tags={["Hooks", "Headless API"]}>
 
 ## Abort an Import from a Hook
 
 Step hooks can now stop an import with your own reason, for example when an uploaded file isn't the format you expect.
 
-- **`instance.abortImport({ code, message })`**: In the importer, shows your `code` and `message` to the user. In headless imports, ends the import as `FAILED` with your `code` and `message` in `import_errors`.
+- **`instance.abortImport({ code, message })`**: In the importer, shows your `code` and `message` to the user and closes the importer when they dismiss it. In Headless imports, ends the import as `FAILED` with your `code` and `message` in `import_errors`.
 
-See [`instance.abortImport`](/reference/hooks#instanceabortimport) in the Hooks reference for details.
-
-## Bulk Headless Imports
-
-Create import records for a whole batch of files in one request.
-
-- **`POST /api/v1/headless/imports/bulk/`**: Creates up to 100 headless imports at once and returns an `upload` URL for each. If any item is invalid, none are created.
-
-See [Importing Many Files](/getting-started/headless#importing-many-files) for an example.
+See [`instance.abortImport`](/reference/hooks#instance-abortimport) in the Hooks reference for details.
 
 </Update>
 
@@ -35,13 +135,13 @@ See the [Angular Quickstart](/getting-started/angular) for installation steps.
 
 </Update>
 
-<Update label="September 2026" description="Upcoming" tags={["Customization", "Bulk Fix"]}>
+<Update label="September 2026" description="SDK v2.17.0" tags={["Customization", "Bulk Fix"]}>
 
 ## Optional Bulk Fix Step
 
 - **`skipBulkFixStep`**: Set to `true` to always skip the Bulk Fix step, regardless of whether select, multi-select, or date values would normally cause it to appear.
 
-See [`skipBulkFixStep`](/reference/settings/settings#skipbulkfixstep) in the Settings reference for configuration details.
+See [`skipBulkFixStep`](/reference/settings/settings#param-skip-bulk-fix-step) in the Settings reference for configuration details.
 
 </Update>
 
@@ -190,7 +290,7 @@ Session restore support, WCAG accessibility enhancements, and critical bug fixes
 - **Restore User Session**: Added session restore support with `sessionId` setting; session ID is now returned via the step hook callback
 - **Progress Auto-Save**: New `savePartialSession` setting enables automatic saving of user progress throughout the import flow
 - **Accessibility Fixes**: WCAG improvements across the Column Match and Empty Field card components
-- **Documentation**: [Session Settings Reference](https://developer.dromo.io/reference/settings/settings#savepartialsession)
+- **Documentation**: [Session Settings Reference](https://developer.dromo.io/reference/settings/settings#param-save-partial-session)
 
 ### Bug Fixes
 
@@ -344,7 +444,7 @@ Dromo is deprecating the `api/v1/upload/<id>/data/` endpoint due to a partial ou
 
 Most users will not need to take action. However, if you're currently using the deprecated endpoint, you must migrate to the new endpoint.
 
-**Documentation**: [API Reference](https://developer.dromo.io/api#tag/uploads/operation/getUploadUrl)
+**Documentation**: [API Reference](/api-reference/uploads/get-presigned-download-url-for-upload-data)
 </Update>
 
 <Update label="October 2024" description="v3.2.1" tags={["Field Types", "Validation"]}>

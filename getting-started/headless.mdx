@@ -4,17 +4,15 @@ icon: "server"
 description: "The Headless API allows you to import CSVs and spreadsheet files via an API"
 ---
 
-With Headless, you can send a file or JSON payload to Dromo and specify a [schema](/#defining-a-schema) that defines the desired shape and constraints of the final data file.
+With Headless, you can send a file or JSON payload to Dromo and specify a [schema](/reference/fields/fields) that defines the desired shape and constraints of the final data file.
 
 If the import is successful, Dromo returns cleaned data in JSON format, just like an embedded import. If there are issues (e.g., missing columns or validation errors), Dromo provides a URL for users to resolve them via the embedded interface.
 
-## Prerequisite[​](#prerequisite "Direct link to Activation")
+## Prerequisite
 
 The Headless API is a premium add-on to the [Dromo Enterprise Plan](https://dromo.io/pricing), [get in touch](mailto:support@dromo.io) and we can get you ready to go!
 
-These limits help ensure service stability. For high-volume use cases, we recommend using webhooks instead of polling to avoid hitting rate limits.
-
-## Using the Headless Importer[​](#using-the-headless-importer "Direct link to Using the Headless Importer")
+## Using the Headless Importer
 
 A headless import can be run either on a file or a JSON object. The steps below walk through the procedure for either type of import.
 
@@ -67,7 +65,7 @@ You will need a schema to guide the import — either a saved schema referenced 
 
 To import a batch of files, create all the import records in one request with the [bulk create endpoint](/api-reference/headless/create-multiple-headless-imports), then upload each file to its own `upload` URL as above.
 
-Each item in `imports` takes the same body as a single create. You can send up to 100 items per request. Every item is validated before anything is created, so if one item is invalid, the request returns `400` with an error per item and no imports are created.
+Each item in `imports` takes the same body as a single create. You can send up to 10 items per request. Every item is validated before anything is created, so if one item is invalid, the request returns `400` with an error per item and no imports are created.
 
 ```sh
 curl \
@@ -82,7 +80,7 @@ curl \
   }'
 ```
 
-The response is `{"imports": [...]}`, in the same order as your request, each with its own `id` and `upload` URL. Each file is still its own import with its own status. To group a batch, set a shared value in `import_metadata`, and use webhooks rather than polling to track results.
+The response is `{"imports": [...]}`, in the same order as your request, each with its own `id` and, for file imports, its own `upload` URL. Each file is still its own import with its own status. To group a batch, set a shared value in `import_metadata`, and use webhooks rather than polling to track results.
 
 ### Importing a JSON Object
 
@@ -133,7 +131,7 @@ curl \
       { "key": "last_name", "type": "string", "label": "Last Name", "validators": [] }
     ],
     "initial_data": [
-      { "first_name": "Zeph", "last_name": "paul.zeph@gmail.com" }
+      { "first_name": "Ada", "last_name": "Lovelace" }
     ],
     "hooks": {
       "rowHooks": [
@@ -158,7 +156,7 @@ curl \
   -d '{
     "schema_id": "4eefe3fe-7181-4562-aa28-8cfe1c5bdf1b",
     "settings": {
-      "allowInvalidSubmit": true
+      "invalidDataBehavior": "INCLUDE_INVALID_ROWS"
     },
     "original_filename": "data.csv"
   }'
@@ -168,7 +166,52 @@ curl \
   When overriding, `settings` and `hooks` are merged on top of the saved schema's values. Any keys you provide will overwrite the corresponding keys on the saved schema; keys you omit are left unchanged.
 </Note>
 
-## Handling Import Results[​](#handling-import-results "Direct link to Handling Import Results")
+## Hooks in Headless Imports
+
+[Hooks](/reference/hooks) run in headless imports too. Dromo runs them server-side on Node.js 18, from the JavaScript source you store on the saved schema or pass in the `hooks` object of the request.
+
+- **These run:** column hooks, standard and bulk row hooks, row delete hooks, the `UPLOAD_STEP`, `REVIEW_STEP` and `REVIEW_STEP_POST_HOOKS` step hooks, the `beforeFinish` callback and custom file parsers.
+- **These do not run:** batch row hooks and the `REVIEW_STEP_PRE_SUBMIT` step hook.
+
+See [hooks in Headless imports](/reference/hooks#hooks-in-headless-imports) in the Hooks reference for details, and [defining hooks](/guides/saved-schema-api#defining-hooks) for how to write a hook as a string.
+
+## Attaching Metadata to an Import
+
+To tag a headless import with information from your own system, such as the ID of the customer or record the file belongs to, pass an `import_metadata` object when you create it:
+
+```sh
+curl \
+  -H "Content-Type: application/json" \
+  -H "X-Dromo-License-Key: your-backend-key" \
+  -X POST \
+  'https://app.dromo.io/api/v1/headless/imports/' \
+  -d '{
+    "schema_id": "4eefe3fe-7181-4562-aa28-8cfe1c5bdf1b",
+    "original_filename": "data.csv",
+    "import_metadata": {
+      "user": {
+        "id": "user-123",
+        "name": "Jasmine Clark",
+        "email": "jclark@acme.com",
+        "companyId": "acme",
+        "companyName": "Acme"
+      },
+      "assetId": "A-1042",
+      "batch": "2026-11-nightly"
+    }
+  }'
+```
+
+- **`user`** identifies who the import is for. Dromo shows it against the import in the dashboard. Send all five keys, using an empty string for any you don't have.
+- **Any other keys** are yours to define. Dromo stores them as they are and does not read them.
+
+Dromo returns `import_metadata` unchanged when you [retrieve the import](/api-reference/headless/retrieve-headless-import), and under `data.headless.import_metadata` in [webhooks](/reference/webhooks) for the import. It is not included when you list imports.
+
+<Note>
+  This is separate from the [`importMetadata` setting](/reference/settings/settings#param-import-metadata) used by the embedded importer, which has its own limits and appears as `data.import_metadata` in webhooks.
+</Note>
+
+## Handling Import Results
 
 You can query for the current import status using the [retrieve headless import endpoint](/api-reference/headless/retrieve-headless-import). The import status will be one of the following:
 
@@ -179,7 +222,7 @@ You can query for the current import status using the [retrieve headless import 
 - `NEEDS_REVIEW`: The import could not be completed due to data validation errors, and requires human attention.
 - `FAILED`: The import encountered a fatal error, and cannot be processed.
 
-### Successful import[​](#successful-import "Direct link to Successful import")
+### Successful import
 
 If the import data did not have any issues, the import will be in the `SUCCESSFUL` state.
 
@@ -218,7 +261,7 @@ The response will contain a presigned URL that you can use to download the data:
 
 2.  **Legacy webhookUrl (DEPRECATED)**:
 
-         If you define a [legacy webhookUrl](/reference/settings/settings#webhookurl) in your schema, it will still fire when the import completes successfully, but this method is deprecated and may be removed in the future.
+         If you define a [legacy webhookUrl](/reference/settings/settings#param-webhook-url) in your schema, it will still fire when the import completes successfully, but this method is deprecated and may be removed in the future.
 
 **Alternative: Polling for completion**
 
@@ -244,7 +287,7 @@ curl \
   recommended to avoid hitting these limits.
 </Warning>
 
-### Import needs review[​](#import-needs-review "Direct link to Import needs review")
+### Import needs review
 
 If the import has issues that need manual review, the import will be in the `NEEDS_REVIEW` state.
 
@@ -252,13 +295,13 @@ This can happen for several reasons:
 
 - The header row could not be determined
 - The columns could not be mapped automatically
-- There are failing data validations, and [invalidDataBehavior](/reference/settings/settings#invaliddatabehavior) is set to `BLOCK_SUBMIT`
+- There are failing data validations, and [invalidDataBehavior](/reference/settings/settings#param-invalid-data-behavior) is set to `BLOCK_SUBMIT`
 
 When an import is in the `NEEDS_REVIEW` state, the data returned by the [retrieve headless import endpoint](/api-reference/headless/retrieve-headless-import) will include a `"review_url"` field. This is a URL which you can navigate to in a browser to resolve the import issues using Dromo's import UI.
 
 After resolving the issues and completing the import, the import will transition to the `SUCCESSFUL` state.
 
-### Import failed[​](#import-failed "Direct link to Import failed")
+### Import failed
 
 An import will enter the `FAILED` state if it has an unrecoverable error.
 
@@ -267,28 +310,13 @@ Some examples of unrecoverable errors are:
 - The import file was corrupted and could not be parsed
 - The import file was completely empty
 - A custom hook threw an unhandled exception
-- A step hook called [`instance.abortImport`](/reference/hooks#instanceabortimport)
+- A hook called [`instance.abortImport`](/reference/hooks#instance-abortimport). In this case `import_errors` on the [retrieve headless import](/api-reference/headless/retrieve-headless-import) response contains the `code` and `message` the hook passed
 
 Failed imports do not have results and also do not have a review URL.
 
-When a hook aborts the import, the [retrieve headless import endpoint](/api-reference/headless/retrieve-headless-import) returns the `code` and `message` you passed in `import_errors`:
-
-```json
-{
-  "status": "FAILED",
-  "import_errors": [
-    {
-      "type": "developer",
-      "code": "UNRECOGNIZED_FORMAT",
-      "message": "This file is not a Market Rent Schedule export."
-    }
-  ]
-}
-```
-
-## Rate Limits[​](#rate-limits "Direct link to Rate Limits")
+## Rate Limits
 
 The Headless API has the following rate limits:
 
-- **Creating headless imports**: 20 requests per minute. A [bulk create](#importing-many-files) request counts as one request, whatever the number of imports in it.
+- **Creating headless imports**: 20 requests per minute
 - **Polling import status**: 12 requests per minute per import

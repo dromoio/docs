@@ -3,7 +3,7 @@ title: "Fields"
 description: "To implement Dromo in your application, you must first define a schema. A schema is an array of field objects. These fields will be matched to columns during the import process, and define the properties of the JSON payload passed back in the results."
 ---
 
-## Basics[​](#basics "Direct link to Basics")
+## Basics
 
 The most basic field consists of only a `key` and `label`. The field's key is its unique identifier, and will be the key of that field in the result JSON object. The field's label is how it will be displayed to the user.
 
@@ -80,7 +80,7 @@ And, when submitted, Dromo would provide you with a result data array like this:
 ```
 </CodeGroup>
 
-## Field object reference[​](#field-object-reference "Direct link to Field object reference")
+## Field object reference
 
 <ResponseField name="label" type="string" required>
   The human-friendly name of the field, shown to the user in the Dromo Uploader interface
@@ -107,6 +107,10 @@ And, when submitted, Dromo would provide you with a result data array like this:
 
 <ResponseField name="alternateMatches" type="string[]">
   An array of alternate matches that this field to map to. See [column matching](#column-matching).
+</ResponseField>
+
+<ResponseField name="autoMatch" type="boolean" default="true">
+  If `false`, Dromo never matches a column to this field automatically. The user can still match it by hand on the column matching step. See [leaving fields out of automatic matching](#leaving-fields-out-of-automatic-matching).
 </ResponseField>
 
 <ResponseField name="validators" type="Validator[]">
@@ -145,7 +149,7 @@ And, when submitted, Dromo would provide you with a result data array like this:
 
 
 
-## Column matching[​](#column-matching "Direct link to Column matching")
+## Column matching
 
 During the column matching step, Dromo will try to match columns headers in the user data to a corresponding `label` or `key` within your fields.
 
@@ -164,3 +168,26 @@ Example:
 }
 ```
 </CodeGroup>
+
+### Leaving fields out of automatic matching
+
+Set `autoMatch: false` on a field to keep Dromo from matching any column to it, even when a header is an exact match. The user decides whether to match it.
+
+This suits imports where the user should choose which columns to bring in. In an update import, for example, the ID column can match automatically while every other column waits for the user to choose it.
+
+<CodeGroup>
+```javascript
+const fields = [
+  { label: "Employee ID", key: "employeeId" },
+  { label: "Salary", key: "salary", autoMatch: false },
+  { label: "Job Title", key: "jobTitle", autoMatch: false },
+];
+```
+</CodeGroup>
+
+A field with `autoMatch: false`:
+
+- Is left out of exact, fuzzy and AI matching, and its `alternateMatches` are not used.
+- Is not restored from a previous import's mapping when [`autoMapHeaders`](/reference/settings/settings#param-auto-map-headers) is on.
+- Stops the column matching step from being skipped automatically, so the user always gets the chance to match it.
+- Is matched as usual in [headless imports](/getting-started/headless), where there is no user to match it.

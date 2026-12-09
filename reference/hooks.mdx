@@ -13,7 +13,24 @@ The diagram below shows the general flow for Dromo. Column hooks run first and o
 
 ![Hook execution order throughout the Dromo import flow](/images/assets/images/hooks_flow_chart.png)
 
-## Column hooks[​](#column-hooks "Direct link to Column hooks")
+## Hooks in Headless imports
+
+Hooks also run in [Headless imports](/getting-started/headless). You pass them as strings of JavaScript source, either on a [saved schema](/guides/saved-schema-api#defining-hooks) or in the `hooks` object of the create headless import request, and Dromo runs them server-side on Node.js 18 instead of in a browser.
+
+| Hook | Runs in Headless |
+| --- | --- |
+| [Column hooks](#column-hooks) | Yes |
+| [Standard row hooks](#standard-row-hooks) | Yes, once, with `mode` set to `"init"` |
+| [Bulk row hooks](#bulk-row-hooks) | Yes, once, with `mode` set to `"init"` |
+| [Batch row hooks](#batch-row-hooks) | No |
+| [Row delete hooks](#row-delete-hooks) | Yes, for rows removed by a step hook with [`instance.removeRows`](#instance-removerows) |
+| [Step hooks](#step-hooks) | `UPLOAD_STEP`, `REVIEW_STEP` and `REVIEW_STEP_POST_HOOKS`. `REVIEW_STEP_PRE_SUBMIT` does not run, because there is no user to submit |
+| [`beforeFinish`](/reference/results#the-beforefinish-callback) | Yes |
+| [Custom file parsers](/reference/custom-file-parsers) | Yes |
+
+Because the code runs on a server, browser globals such as `window` and `document` are not available, and a hook cannot read variables from your application: everything it needs must be in the function source. An unhandled exception in a hook puts the import in the [`FAILED` state](/getting-started/headless#import-failed).
+
+## Column hooks
 
 Column hooks run on a specified column at the beginning of the data review step. They are run before the row hooks and will only run once during the import process. Column hooks are ideal for batch operations like API lookups or data enrichment for entire columns.
 
@@ -183,7 +200,7 @@ Column hooks may return the value async, wrapped in a promise.
   </Accordion>
 </AccordionGroup>
 
-## Row hooks[​](#row-hooks "Direct link to Row hooks")
+## Row hooks
 
 Row hooks run validation on imported records and return updated data and/or user messages. They come in three variants: standard, batch, and bulk.
 
@@ -195,7 +212,7 @@ Standard and bulk row hooks run once in `"init"` mode after the column matching 
 
 Row hooks are run again in `"update"` mode after each time the user changes any data, with only the changed rows.
 
-### Standard row hooks[​](#standard-row-hooks "Direct link to Standard row hooks")
+### Standard row hooks
 
 Standard row hooks are invoked once for every row on `init`, and once for every row that changed on `update`.
 
@@ -232,7 +249,7 @@ Standard row hooks are called with two arguments.
 </ResponseField>
 
 <ResponseField name="manyToOne" type="{ value: string, resultValue: string | boolean | number | null, info: InfoMessage[], selectOptions: { label: string, value: string }[] }[]">
-  If the field is [manyToOne](/reference/fields/field-types#manytoone), every mapped cell for this row appears as an array.
+  If the field is [manyToOne](/reference/fields/field-types#many-to-one-mapping), every mapped cell for this row appears as an array.
 </ResponseField>
 
 Row hooks should return the updated record in a similar format.
@@ -350,14 +367,14 @@ Row hooks may return the value async, wrapped in a promise.
   </CodeGroup>
 </Accordion>
 
-### Batch row hooks[​](#batch-row-hooks "Direct link to Batch row hooks")
+### Batch row hooks
 
 Batch row hooks process large imports in bounded slices instead of passing the full dataset to one callback. They run only once during initialization, after column hooks and before standard and bulk row hooks.
 
 The callback receives two arguments:
 
 <ResponseField name="records" type="object[]">
-  A slice of row hook record objects. The maximum number of records is controlled by [`batchRowHookBatchSize`](/reference/settings/settings#batchrowhookbatchsize), which defaults to `2000`.
+  A slice of row hook record objects. The maximum number of records is controlled by [`batchRowHookBatchSize`](/reference/settings/settings#param-batch-row-hook-batch-size), which defaults to `2000`.
 </ResponseField>
 
 <ResponseField name="batchNumber" type="number">
@@ -433,7 +450,7 @@ Batch row hooks do not receive a mode argument because they never run in `"updat
   </CodeGroup>
 </Accordion>
 
-### Bulk row hooks[​](#bulk-row-hooks "Direct link to Bulk row hooks")
+### Bulk row hooks
 
 Bulk row hooks are invoked a single time on `init` with the full dataset, and a single time on `update` with all of the changed rows.
 
@@ -516,7 +533,7 @@ Bulk row hooks work exactly like standard row hooks, except the first parameter 
   </CodeGroup>
 </Accordion>
 
-## Row delete hooks[​](#row-delete-hooks "Direct link to Row delete hooks")
+## Row delete hooks
 
 Row delete hooks are called when a row (or rows) is removed from the table by the user.
 
@@ -564,15 +581,15 @@ Row delete hooks are called once for each row that was removed.
   </CodeGroup>
 </Accordion>
 
-## Step hooks[​](#step-hooks "Direct link to Step hooks")
+## Step hooks
 
-Step hooks are callbacks that are invoked at different parts of the import process. In addition to fetching metadata about the import at that time, you can use them to call mutation functions like [`addField`](#instanceaddfield).
+Step hooks are callbacks that are invoked at different parts of the import process. In addition to fetching metadata about the import at that time, you can use them to call mutation functions like [`addField`](#instance-addfield).
 
 <Note>
   To register step hooks, use `registerStepHook()` in the [JavaScript SDK](/reference/dromo-uploader-sdk) or the `stepHooks` prop in the [React component](/reference/react-dromo-uploader). See the [using addField guide](/guides/using-addField) for advanced use cases.
 </Note>
 
-### `UPLOAD_STEP` hook[​](#upload_step-hook "Direct link to upload_step-hook")
+### `UPLOAD_STEP` hook
 
 This hook is called when the user has completed uploading a file and provides you with a 20 row data preview of that data.
 
@@ -582,8 +599,16 @@ The function is called with two arguments.
   The Dromo Uploader instance which you can call mutation methods on
 </ResponseField>
 
-<ResponseField name="previewData" type="string[][]">
-  An array of arrays containing the first 20 rows of raw uploaded data
+<ResponseField name="data" type="{ filename: string | null, dataPreview: string[][], sessionId: string | null }">
+  <ResponseField name="filename" type="string | null">
+    The name of the uploaded file. `null` when there is no file, for example with manual input or [`initialData`](/reference/settings/settings#param-initial-data).
+  </ResponseField>
+  <ResponseField name="dataPreview" type="string[][]">
+    An array of arrays containing the first 20 rows of raw uploaded data
+  </ResponseField>
+  <ResponseField name="sessionId" type="string | null">
+    The ID of the saved session, when [`savePartialSession`](/reference/settings/settings#param-save-partial-session) is on. Otherwise `null`.
+  </ResponseField>
 </ResponseField>
 
 <Accordion title="Upload step hook example">
@@ -619,7 +644,7 @@ The function is called with two arguments.
   </CodeGroup>
 </Accordion>
 
-### `REVIEW_STEP` hook[​](#review_step-hook "Direct link to review_step-hook")
+### `REVIEW_STEP` hook
 
 This hook is triggered just before the final review screen loads (and before any of the row and column hooks).
 
@@ -654,15 +679,15 @@ The function is called with two arguments.
     </ResponseField>
 
     <ResponseField name="manyToOne" type="boolean">
-      Indicates if this field is [`manyToOne`](/reference/fields/field-types#manytoone).
+      Indicates if this field is [`manyToOne`](/reference/fields/field-types#many-to-one-mapping).
     </ResponseField>
 
     <ResponseField name="fileHeaders" type="string[]">
-      The headers that were mapped to the field if it is [`manyToOne`](/reference/fields/field-types#manytoone).
+      The headers that were mapped to the field if it is [`manyToOne`](/reference/fields/field-types#many-to-one-mapping).
     </ResponseField>
 
     <ResponseField name="fileHeaderIndexes" type="number[]">
-      The indexes of columns that were mapped to a [`manyToOne`](/reference/fields/field-types#manytoone) field.
+      The indexes of columns that were mapped to a [`manyToOne`](/reference/fields/field-types#many-to-one-mapping) field.
     </ResponseField>
   </ResponseField>
 </ResponseField>
@@ -700,7 +725,7 @@ The function is called with two arguments.
   </CodeGroup>
 </Accordion>
 
-### `REVIEW_STEP_POST_HOOKS` hook[​](#review_step_post_hooks-hook "Direct link to review_step_post_hooks-hook")
+### `REVIEW_STEP_POST_HOOKS` hook
 
 This hook is triggered during the review step after all of the initial row and column hooks have run (and after any \`REVIEW\_STEP\` hooks have run). It can be handy for doing batched updates to the data based on aggregated results from row or column hooks.
 
@@ -775,7 +800,7 @@ The function is called with two arguments.
   </CodeGroup>
 </Accordion>
 
-### `REVIEW_STEP_PRE_SUBMIT` hook[​](#review_step_pre_submit-hook "Direct link to review_step_pre_submit-hook")
+### `REVIEW_STEP_PRE_SUBMIT` hook
 
 This hook is triggered during the review step right after the user clicks 'Finish' but before [`beforeFinish`](/reference/results#the-beforefinish-callback) runs. It can be useful for customizing the 'Are you ready to submit?' dialog with info summarizing the changes and impact of the import data.
 
@@ -846,11 +871,11 @@ The function is called with two arguments.
   </CodeGroup>
 </Accordion>
 
-## Working with info messages[​](#working-with-info-messages "Direct link to Working with info messages")
+## Working with info messages
 
 Dromo offers the ability to add info messages to data cells to enable custom validation and provide other feedback to the user. Info messages are a key part of the validation system and work alongside [field validators](/reference/fields/field-validators).
 
-You can add and update info messages via [column hooks](#column-hooks), [row hooks](#row-hooks), and [the updateInfoMessages method](#instanceupdateinfomessages) in step hooks.
+You can add and update info messages via [column hooks](#column-hooks), [row hooks](#row-hooks), and [the updateInfoMessages method](#instance-updateinfomessages) in step hooks.
 
 <Tip>
   For simple validation scenarios, consider using [built-in field validators](/reference/fields/field-validators) before implementing custom validation with info messages.
@@ -865,16 +890,16 @@ Info messages are provided as objects with these parameters.
 <ResponseField name="level" type='"info" | "warning" | "error"' default="error">
   The nature of the message.
 
-  * A cell with an `"error"` message is highlighted in red. It is considered a validation error and impacts the user's submission options based on [`invalidDataBehavior`](/reference/settings/settings#invaliddatabehavior)
+  * A cell with an `"error"` message is highlighted in red. It is considered a validation error and impacts the user's submission options based on [`invalidDataBehavior`](/reference/settings/settings#param-invalid-data-behavior)
   * A cell with a `"warning"` message is highlighted in yellow
   * A cell with an `"info"` message is highlighted in blue
 </ResponseField>
 
-## The Dromo Uploader instance[​](#the-dromo-uploader-instance "Direct link to The Dromo Uploader instance")
+## The Dromo Uploader instance
 
 Step hooks provide access to the Dromo Uploader instance, which exposes methods to alter the import.
 
-### `instance.addField`[​](#instanceaddfield "Direct link to instanceaddfield")
+### `instance.addField`
 
 Adds a field to the schema after a step hook has completed.
 
@@ -896,13 +921,13 @@ You may optionally provide a position object specifying where in the list of fie
   For an example of concatenating or splitting fields, see the [Guide](/guides/using-addField).
 </Check>
 
-### `instance.removeField`[​](#instanceremovefield "Direct link to instanceremovefield")
+### `instance.removeField`
 
 Removes a field after a step hook has completed.
 
 The field will no longer be visible on the data review screen nor included in the result data. Any validation errors or info messages will be discarded.
 
-Can be used in conjuction with [`addField`](/reference/hooks#instanceaddfield) to concatenate columns and remove the originals, i.e. combine `firstName` + `lastName` into `fullName` and remove `firstName` and `lastName` from the result data.
+Can be used in conjuction with [`addField`](/reference/hooks#instance-addfield) to concatenate columns and remove the originals, i.e. combine `firstName` + `lastName` into `fullName` and remove `firstName` and `lastName` from the result data.
 
 <ResponseField name="fieldKey" type="string" required>
   Key of the field to be deleted.
@@ -912,7 +937,7 @@ Can be used in conjuction with [`addField`](/reference/hooks#instanceaddfield) t
   For an example of concatenating or splitting fields, see the [Guide](/guides/using-addField).
 </Check>
 
-### `instance.updateInfoMessages`[​](#instanceupdateinfomessages "Direct link to instanceupdateinfomessages")
+### `instance.updateInfoMessages`
 
 Updates the messages for targeted cells, overwriting any previous messages.
 
@@ -959,7 +984,7 @@ Updates the messages for targeted cells, overwriting any previous messages.
   </CodeGroup>
 </Accordion>
 
-### `instance.addRows`[​](#instanceaddrows "Direct link to instanceaddrows")
+### `instance.addRows`
 
 Adds rows to the dataset. Returns an array of row IDs for the rows that were just added.
 
@@ -989,7 +1014,7 @@ Adds rows to the dataset. Returns an array of row IDs for the rows that were jus
   </ResponseField>
 </ResponseField>
 
-### `instance.removeRows`[​](#instanceremoverows "Direct link to instanceremoverows")
+### `instance.removeRows`
 
 Removes rows rows the dataset.
 
@@ -997,26 +1022,67 @@ Removes rows rows the dataset.
   Rows to be removed. Row IDs can be read on any row or column hooks.
 </ResponseField>
 
-### `instance.setConfirmationMessage`[​](#instancesetconfirmationmessage "Direct link to instancesetconfirmationmessage")
+### `instance.setConfirmationMessage`
 
-Allows customization of the messaged displayed to the user after they click 'Finish'. Content can be plain text or HTML.
+Sets the message shown in the confirmation dialog after the user clicks **Finish**. Call it from a `REVIEW_STEP_PRE_SUBMIT` step hook, which runs when Finish is clicked and before the dialog opens, so the message can reflect the data being submitted.
 
 <ResponseField name="messageHTML" type="string" required>
-  Message for finish confirmation alert modal. Text or HTML for embedding links or media.
+  The dialog message, as plain text or HTML.
+
+  - **Plain text** is shown in the dialog's standard large, bold style.
+  - **HTML** is sanitized, then rendered as formatted content. Use it for a title (`<h1>`–`<h3>` are styled as the dialog title), bold text, line breaks, lists or links.
 </ResponseField>
 
 <ResponseField name="options" type="{ submitButtonText?: string, cancelButtonText?: string }">
   Optionally override text for submit and cancel buttons.
 </ResponseField>
 
-### `instance.abortImport`[​](#instanceabortimport "Direct link to instanceabortimport")
+```javascript
+dromo.registerStepHook("REVIEW_STEP_PRE_SUBMIT", function (instance, data) {
+  instance.setConfirmationMessage(
+    "<h2>Ready to import?</h2><p><b>20 offices</b> will be created.<br>This can't be undone.</p>",
+    { submitButtonText: "Import", cancelButtonText: "Go back" }
+  );
+});
+```
+
+### `instance.setImportMetadata`
+
+Sets, replaces or clears the [`importMetadata`](/reference/settings/settings#param-import-metadata) attached to this import. You can call it on your `DromoUploader` before opening the importer, which is how you attach metadata when using a saved schema, or from a step hook while the importer is open. The value in place when the user clicks **Finish** is stored with the import.
+
+<ResponseField name="importMetadata" type="Record<string, string | number | boolean | null> | null" required>
+  The new metadata. Pass `null` to clear it. The same limits apply as for the `importMetadata` setting.
+
+  If the value is invalid, it is ignored: the previous metadata is kept, the importer stays open, and a warning is logged to the browser console. This is unlike an invalid `importMetadata` setting, which stops the importer from opening.
+</ResponseField>
+
+```javascript
+const dromo = new DromoUploader("YOUR_LICENSE_KEY", "YOUR_SCHEMA_ID");
+dromo.setImportMetadata({ assetId: "A-1042" });
+dromo.open();
+```
+
+### `instance.abortImport`
 
 Stops the import with a reason you define. Use it when a file should be rejected outright rather than fixed row by row, for example when it isn't the report format you expect.
 
-- **In the importer**, the user stays on the current step and sees an error with your `code` as the title and your `message` below it.
-- **In [headless imports](/getting-started/headless#import-failed)**, the import ends in the `FAILED` state, and `import_errors` contains `{ "code": ..., "message": ... }` so your backend can read the reason.
+```typescript
+abortImport(error: { code: string; message: string }): Promise<void>
+```
 
-Returns a promise. Return from the hook after awaiting it.
+You can call it from:
+
+- any [step hook](#step-hooks), on the `instance` passed as the first argument
+- the [`beforeFinish` callback](/reference/results#the-beforefinish-callback), on the `instance` passed as the third argument
+- your `DromoUploader` object, while the importer is open
+
+Row, bulk row, batch row, column and row delete hooks are not passed an `instance`.
+
+**In the importer**, the user sees an error dialog with your `code` as the title and your `message` below it. The only option is **Close**, which closes the importer the same way cancelling does: your [`onCancel` callback](/reference/results#the-oncancel-callback) runs and no results are returned.
+
+**In [Headless imports](/getting-started/headless#import-failed)**, the import ends in the `FAILED` state, and `import_errors` contains your `code` and `message` so your backend can read the reason. There is no review URL.
+
+`abortImport` returns a promise. Await it, then return from the hook.
 
 <ResponseField name="error" type="{ code: string, message: string }" required>
   <ResponseField name="code" type="string" required>

@@ -9,7 +9,7 @@ Working with the API lets you create and manage reusable import schemas. Saved s
 
 Dromo provides a standard REST API for working with schemas. The API provides standard CRUD operations for saved schemas.
 
-You can view the full Saved Schema API reference [here](/api-reference/import-schemas).
+You can view the full Saved Schema API reference [here](/api-reference/import-schemas/get-all-import-schemas).
 
 ## Saved Schema Structure
 
@@ -26,15 +26,17 @@ Schemas have the following fields:
 </ResponseField>
 
 <ResponseField name="settings" type="Settings" required>
-  Saved schemas accept the serializable settings defined by the API schema. This includes the `uploadStep`, `matchingStep`, `matchValuesStep`, and `reviewStep` objects and `autoMapHeaders`.
+  Saved schemas accept the serializable settings defined by the API schema. This includes the `uploadStep`, `matchingStep`, `matchValuesStep`, and `reviewStep` objects, `autoMapHeaders`, `skipBulkFixStep`, `textOverrides` and `savePartialSession`.
 
-  Some browser-runtime settings are not accepted by the saved-schema serializer. These currently include `initialFile`, `savePartialSession`, `textOverrides`, `allowEmptySubmit`, and `batchRowHookBatchSize`.
+  [`importMetadata`](/reference/settings/settings#param-import-metadata) is not accepted, because it belongs to one import rather than to the schema. Set it when you open the importer, with the `importMetadata` setting or [`setImportMetadata`](/reference/hooks#instance-setimportmetadata).
+
+  A request with a setting the API doesn't recognize is rejected with a `400` error.
 
   See [Settings](/reference/settings/settings) for the full browser SDK settings reference.
 </ResponseField>
 
 <ResponseField name="fields" type="Field[]" required>
-  Schemas have an array of fields which also accept the same full set of options as the browser SDK.
+  Schemas have an array of fields which accept the same options as the browser SDK, including `selectOptions` and [`autoMatch`](/reference/fields/fields#leaving-fields-out-of-automatic-matching), with one exception: the [`allowCustom`](/reference/fields/field-types#custom-values) option of multi-select fields is not accepted yet. `allowCustom` on select fields is.
 
   See [Field Object Reference](/fields#field-object-reference) for more details.
 </ResponseField>
@@ -151,4 +153,4 @@ All types of function declarations are accepted:
 
 Saved schemas can be used [in the browser](/guides/schema-builder) or using the [Headless API](/getting-started/headless).
 
-You can also use the [Saved Schema API](/api-reference/import-schemas) to programmatically create and manage schemas.
+You can also use the [Saved Schema API](/api-reference/import-schemas/get-all-import-schemas) to programmatically create and manage schemas.
