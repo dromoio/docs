@@ -3,6 +3,19 @@ title: "Changelog"
 description: "Review Dromo product releases, new SDK and API capabilities, behavior changes, accessibility improvements, and bug fixes."
 ---
 
+<Update label="December 2026" description="Importer update" tags={["Column Matching", "Bulk Fix", "Customization"]}>
+
+## Suggested Match Chips
+
+The chip on a suggested match now says "AI suggested" only when AI matching ran, and you can reword it.
+
+- **Accurate label**: With AI matching off, for example when `fuzzyMatchHeaders` is `false`, suggestions come from text similarity and the chip now reads "Suggested" instead of "AI suggested". Imports with AI matching on are unchanged.
+- **`CHIP_AI_SUGGESTED`** and **`CHIP_SUGGESTED`**: New [`textOverrides.ui`](/reference/settings/settings#param-text-overrides) keys that replace the text of each chip on the Column Matching and Bulk Fix steps.
+
+See [`textOverrides`](/reference/settings/settings#param-text-overrides) in the Settings reference for the full list of keys.
+
+</Update>
+
 <Update label="December 2026" description="API update" tags={["Headless API"]}>
 
 ## Bulk Headless Imports
