@@ -166,8 +166,12 @@ Dromo uses industry-standard best practices to secure your data on our servers.
       | `COLUMN_MATCH_SUBTITLE` | The Column Matching step's subtitle |
       | `BULK_FIX_TITLE` | The Bulk Fix step's title, "Bulk fix data" |
       | `BULK_FIX_SUBTITLE` | The Bulk Fix step's subtitle |
+      | `CHIP_AI_SUGGESTED` | "AI suggested", the chip on a suggested match when AI matching is on |
+      | `CHIP_SUGGESTED` | "Suggested", the chip on a suggested match when AI matching is off |
 
       Subtitles keep line breaks: use `\n` to split a subtitle over several lines.
+
+      The chips appear on matches that aren't exact, on the Column Matching and Bulk Fix steps. AI matching is on when [`backendSyncMode`](#param-backend-sync-mode) is `"MAPPINGS_ONLY"` or `"FULL_DATA"`, [`fuzzyMatchHeaders`](#param-fuzzy-match-headers) is `true`, and AI matching is available on your account. Otherwise suggestions come from text similarity and the chip reads "Suggested".
 
       To change the Upload step's title, use [`title`](#param-title). For text under it, use [`uploadStep.helpText`](#param-help-text).
     </ResponseField>
