@@ -3,6 +3,24 @@ title: "Changelog"
 description: "Review Dromo product releases, new SDK and API capabilities, behavior changes, accessibility improvements, and bug fixes."
 ---
 
+<Update label="December 2026" description="Importer update" tags={["Customization", "Styling"]}>
+
+## More styling options
+
+New `styleOverrides` options for matching the importer to your brand:
+
+- **`primaryButton.fontSize`**, **`fontWeight`** (also on `secondaryButton` and `tertiaryButton`): Give every button, including Back and the Review Step toolbar, the same text size and weight
+- **`dataTable.fontFamily`**, **`dataTable.fontSize`**: Set the data grid's font. The grid now uses `global.customFontFamily` by default
+- **`dataTable.rowHeight`**: Set the height of data rows in pixels
+- **`dataTable.gridLineColor`**: Color the lines between cells
+- **`errorFilterButton`**, **`noErrorsBadge`**: Color the "Show rows with errors" button and the "No errors" badge on the Review Step
+- **`global.headerSelectActionPosition`**: Set to `"bottom"` to put the Header Selection Step's buttons below the preview grid, right-aligned like the other steps
+- **`stepperBar.completeIconColor`**: Color the tick next to completed steps
+
+See [Style Overrides](/reference/settings/style-overrides) for every option.
+
+</Update>
+
 <Update label="December 2026" description="API update" tags={["Headless API"]}>
 
 ## Bulk Headless Imports
