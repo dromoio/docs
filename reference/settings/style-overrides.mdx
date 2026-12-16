@@ -31,7 +31,7 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
         </ResponseField>
 
         <ResponseField name="customFontFamily" type="string">
-          The name of the font family provided by the custom font file
+          The name of the font family provided by the custom font file. It also applies to the Review Step's data grid, unless `dataTable.fontFamily` is set.
         </ResponseField>
 
         <ResponseField name="backgroundColor" type="string" default="#ffffff">
@@ -102,6 +102,12 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
           - **Column Matching Step**: "Ignore all" and "Show unmatched only" sit on a right-aligned row between the subtitle and the matching table.
           - **Review Step**: "Show rows with errors", "Navigate errors", "Find and replace", Export and search sit on a left-aligned row under the "Review and edit" title.
         </ResponseField>
+
+        <ResponseField name="headerSelectActionPosition" type='"top" | "bottom"' default='"top"'>
+          Where the Header Selection Step puts its buttons ("Confirm selection and continue" and "The file has no column names") when `actionBarPosition` is `"inline"`.
+
+          The default (`"top"`) keeps them above the preview grid, left-aligned. With `"bottom"`, they move below the grid, right-aligned, with "Confirm selection and continue" last, matching the other steps.
+        </ResponseField>
       </div>
     </ResponseField>
 
@@ -147,6 +153,14 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
 
         <ResponseField name="padding" type="string" default="8px 12px">
           The padding of the button
+        </ResponseField>
+
+        <ResponseField name="fontSize" type="string">
+          The font size of the button text, for example `"14px"`. Set the same value on `primaryButton`, `secondaryButton` and `tertiaryButton` to give every button, including the Back button and the Review Step toolbar, the same size.
+        </ResponseField>
+
+        <ResponseField name="fontWeight" type="string">
+          The font weight of the button text, for example `"500"`
         </ResponseField>
       </div>
     </ResponseField>
@@ -194,6 +208,14 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
         <ResponseField name="padding" type="string" default="8px 12px">
           The padding of the button
         </ResponseField>
+
+        <ResponseField name="fontSize" type="string">
+          The font size of the button text, for example `"14px"`. Set the same value on `primaryButton`, `secondaryButton` and `tertiaryButton` to give every button, including the Back button and the Review Step toolbar, the same size.
+        </ResponseField>
+
+        <ResponseField name="fontWeight" type="string">
+          The font weight of the button text, for example `"500"`
+        </ResponseField>
       </div>
     </ResponseField>
 
@@ -239,6 +261,14 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
 
         <ResponseField name="padding" type="string" default="8px 12px">
           The padding of the button
+        </ResponseField>
+
+        <ResponseField name="fontSize" type="string">
+          The font size of the button text, for example `"14px"`. Set the same value on `primaryButton`, `secondaryButton` and `tertiaryButton` to give every button, including the Back button and the Review Step toolbar, the same size.
+        </ResponseField>
+
+        <ResponseField name="fontWeight" type="string">
+          The font weight of the button text, for example `"500"`
         </ResponseField>
       </div>
     </ResponseField>
@@ -392,6 +422,10 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
 
           The bottom border separating the stepper bar from the rest of the modal
         </ResponseField>
+
+        <ResponseField name="completeIconColor" type="string">
+          The color of the tick shown next to completed steps. Defaults to `completeColor`.
+        </ResponseField>
       </div>
     </ResponseField>
 
@@ -517,6 +551,82 @@ The Dromo Uploader supports custom CSS styling. You can use the `styleOverrides`
 
         <ResponseField name="readOnlyCellTextColor" type="string">
           The text color of read-only cells
+        </ResponseField>
+
+        <ResponseField name="fontFamily" type="string">
+          The font family of the data grid. Defaults to `global.customFontFamily`. Load the font with `global.customFontURL`.
+        </ResponseField>
+
+        <ResponseField name="fontSize" type="string" default="14px">
+          The font size of the data grid cells and headers
+        </ResponseField>
+
+        <ResponseField name="rowHeight" type="number | null" default="null">
+          The height of each data row in pixels. Rows still grow to fit content that wraps, and values below the default height (about 23px) have no effect. `null` keeps the default height.
+        </ResponseField>
+
+        <ResponseField name="gridLineColor" type="string">
+          The color of the lines between cells, in the body and the headers
+        </ResponseField>
+      </div>
+    </ResponseField>
+
+    <ResponseField name="errorFilterButton" type="object" default="{}">
+      Style overrides for the "Show rows with errors" / "Clear filter" button on the Review Step
+
+      <div className="ml-8">
+        <ResponseField name="textColor" type="string">
+          The text color of the button
+        </ResponseField>
+
+        <ResponseField name="backgroundColor" type="string">
+          The background color of the button
+        </ResponseField>
+
+        <ResponseField name="borderColor" type="string">
+          The border color of the button
+        </ResponseField>
+
+        <ResponseField name="hoverBackgroundColor" type="string">
+          The background color of the button when hovered
+        </ResponseField>
+
+        <ResponseField name="activeBorderColor" type="string">
+          The border color of the button when hovered, and while the error filter is on
+        </ResponseField>
+
+        <ResponseField name="fontSize" type="string">
+          The font size of the button text. Defaults to `secondaryButton.fontSize`.
+        </ResponseField>
+
+        <ResponseField name="fontWeight" type="string">
+          The font weight of the button text. Defaults to `secondaryButton.fontWeight`.
+        </ResponseField>
+      </div>
+    </ResponseField>
+
+    <ResponseField name="noErrorsBadge" type="object" default="{}">
+      Style overrides for the "No errors" badge shown on the Review Step when no rows have errors
+
+      <div className="ml-8">
+        <ResponseField name="textColor" type="string">
+          The text and icon color of the badge
+        </ResponseField>
+
+        <ResponseField name="backgroundColor" type="string">
+          The background color of the badge
+        </ResponseField>
+
+        <ResponseField name="border" type="string">
+          The border of the badge, for example `"1px solid #16a34a"`
+        </ResponseField>
+
+        <ResponseField name="fontSize" type="string">
+          The font size of the badge text. Defaults to `secondaryButton.fontSize`.
+        </ResponseField>
+
+        <ResponseField name="fontWeight" type="string">
+          The font weight of the badge text. Defaults to `secondaryButton.fontWeight`.
         </ResponseField>
       </div>
     </ResponseField>
